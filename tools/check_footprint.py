@@ -11,11 +11,12 @@ Checks
 * footprint loads; four plated through-hole pads for the 1x4 2.54 mm male header at
   x = -3.81, -1.27, +1.27, +3.81 mm, y = 0, with 1.0 mm drills; pin 1 rectangular;
 * six 3D model entries (1x4 header + five receivers); every receiver's selected CRSF
-  pads coincide with header pins 1..4 in footprint X (pin 1 RX / 2 TX / 3 5V / 4 GND):
-  - through-hole pad bodies (TBS Nano, TBS Diversity, RP3): lift = header insulator
-    height + 0.05 mm, so the pins pass through the pad holes;
-  - solid-pad bodies (RP1, RP4TD): lift = 8.5 mm - PCB underside, so the pad centres
-    touch the pin tips;
+  pads align with header pins 1..4 (pin 1 RX / 2 TX / 3 5V / 4 GND), and every receiver
+  PCB underside rests on the black header insulator (lift = 2.5 mm - PCB underside):
+  - through-hole pad bodies (TBS Nano, TBS Diversity, RP3): pad centres coincide with the
+    pins, which pass through the pad holes;
+  - solid-pad bodies (RP1, RP4TD): body is shifted -1.27 mm sideways so each pin sits in
+    the gap immediately to the right of its own pad (next to it, not under it);
   - TBS Diversity is shifted -2.54 mm so pins 1..4 meet pads CH2/CH1/5V/GND;
 * courtyard covers the shifted union envelope + 0.25 mm + 4 mm header handling zone;
 * each STEP/GLB exists, catalog envelopes match, the standalone overlay GLB exposes the
@@ -147,21 +148,23 @@ def main():
         check(abs(m.m_Offset.x - dk["offset_x"]) <= 0.002 and abs(m.m_Offset.y - dk["offset_y"]) <= 0.011
               and abs(m.m_Offset.z - dk["lift"]) <= 0.002,
               f"{slug}: model offset = ({dk['offset_x']:.3f}, {dk['offset_y']:.3f}, {dk['lift']:.3f}) mm")
-        # pad centres coincide with header pins in footprint local coordinates
+        # pad positions in footprint local coordinates
         sel_xs = [cat["pad_xs_mm"][j] for j in cat["crsf_pad_indices"]]
         mapped_xs = [round(x + dk["offset_x"], 3) for x in sel_xs]
-        check(mapped_xs == [round(x, 3) for x in header_xs],
-              f"{slug}: CRSF pads {sel_xs} map to header pins {header_xs} (pins 1 RX..4 GND)")
+        if cat["pad_holes"]:
+            # through-hole pads: pad centres coincide with header pins (pins pass through holes)
+            check(mapped_xs == [round(x, 3) for x in header_xs],
+                  f"{slug}: hole pads {sel_xs} align on header pins {header_xs} (pins 1 RX..4 GND pass through holes)")
+        else:
+            # solid pads: body shifted half a pitch sideways; each pin sits immediately right of its pad
+            want_xs = [round(x - 1.27, 3) for x in header_xs]
+            check(mapped_xs == want_xs and all(abs((p - q) - 1.27) <= 0.002 for p, q in zip(header_xs, mapped_xs)),
+                  f"{slug}: solid pads {sel_xs} shifted -1.27 mm; each pin sits in the gap beside its pad (pin - pad = +1.27 mm)")
         pad_center_local_y = -(dk["pad_y"] + dk["offset_y"])
         check(abs(pad_center_local_y) <= 0.001, f"{slug}: pad row centre sits on header pin row y = 0")
-        if cat["pad_holes"]:
-            want_lift = dock["header_plastic_h_mm"] + 0.05
-            check(abs(dk["lift"] - want_lift) <= 0.001,
-                  f"{slug}: through-hole pads -> pins pass through holes, receiver rests on header insulator (lift {want_lift:.2f} mm)")
-        else:
-            want_lift = dock["header_pin_h_mm"] - cat["pcb_underside_mm"]
-            check(abs(dk["lift"] - want_lift) <= 0.001,
-                  f"{slug}: solid pads -> PCB underside at pin tips, pad centres touch pins (lift {want_lift:.2f} mm)")
+        want_lift = dock["header_plastic_h_mm"] - cat["pcb_underside_mm"]
+        check(abs(dk["lift"] - want_lift) <= 0.001,
+              f"{slug}: receiver PCB underside rests on the black header spacer (lift = 2.5 - {cat['pcb_underside_mm']:.2f} = {want_lift:.2f} mm)")
         align_summary[slug] = {
             "pads": sel_xs, "pad_holes": cat["pad_holes"], "mapped_pin_xs": mapped_xs,
             "lift_mm": dk["lift"], "offset_y_mm": dk["offset_y"], "overlay_z_mm": dk["overlay_z"],

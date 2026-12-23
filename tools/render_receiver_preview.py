@@ -92,7 +92,7 @@ def main():
         cells.append((slug, img, cat["receivers"][slug]["name"], f"{cat['receivers'][slug]['width']} x {cat['receivers'][slug]['length']} x {cat['receivers'][slug]['thickness']} mm  |  {cat['receivers'][slug]['antennas']} antenna" + ("s" if cat["receivers"][slug]["antennas"] > 1 else "")))
     tris, cols_ = load_world_glb(os.path.join(RX_DIR, "receiver-bodies.glb"))
     img, _ = render(tris, cols_, "90,88", W, H, top_margin=6, bg=(244, 245, 247))
-    cells.append(("Overlay", img, "All five bodies + 1x4 header (pad-aligned)", "pins 1..4 on RX/TX/5V/GND pad centres; hole pads take the pins, solid pads touch pin tips"))
+    cells.append(("Overlay", img, "All five bodies + 1x4 header (pad-aligned)", "all PCBs rest on the black header spacer; hole pads take pins 1..4; solid-pad bodies shift 1.27 mm so pins sit beside pads"))
 
     for i, (_slug, img, title, sub) in enumerate(cells):
         x = (i % cols) * W

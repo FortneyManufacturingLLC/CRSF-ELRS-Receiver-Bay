@@ -6,9 +6,9 @@ A reusable **KiCad 8 footprint**, **reference demo board**, and **generated 3D r
 body set** for a universal 4-pin 2.54 mm pitch male-header CRSF/ELRS receiver dock.
 
 One footprint carries a simple straight **1x4 2.54 mm pitch through-hole male pin header**
-and overlays five popular receivers with their CRSF pads aligned to the header pins, so each
-receiver body can be checked for mechanical clearance and pin-to-pad correctness against a
-carrier board: **TBS Crossfire Nano RX**, **TBS Crossfire Diversity Nano RX**,
+and overlays five popular receivers seated on its black insulator with their CRSF pads
+aligned to the header pins, so each receiver body can be checked for mechanical clearance and
+pin-to-pad correctness against a carrier board: **TBS Crossfire Nano RX**, **TBS Crossfire Diversity Nano RX**,
 **RadioMaster RP1 V2**, **RadioMaster RP3 V2**, and **RadioMaster RP4TD**. Each body and the
 header are separate named nodes in the GLBs, so a web viewer can toggle them individually.
 Every receiver snapshot includes the 1x4 header.
@@ -80,16 +80,18 @@ pins 8.5 mm above the PCB and 3.0 mm solder tails below it.
 
 ### Pin-to-pad docking
 
-Every receiver uses a **2.54 mm CRSF pad row** and is translated so its selected RX, TX, 5V
-and GND pads sit exactly on header pins 1?4 (footprint x = ?3.81, ?1.27, +1.27, +3.81 mm):
+Every receiver uses a **2.54 mm CRSF pad row** and its PCB underside rests directly on the
+black header insulator (2.5 mm above the carrier). Hole-pad receivers have their selected RX,
+TX, 5V and GND pads directly on header pins 1?4; solid-pad receivers are shifted sideways by
+half a pitch so each pin sits in the gap immediately beside its own pad instead of under it:
 
-| Receiver | Pads on header pins 1 RX / 2 TX / 3 5V / 4 GND | Pad style | Dock X shift | Dock lift above PCB |
+| Receiver | Pads next to header pins 1 RX / 2 TX / 3 5V / 4 GND | Pad style | Dock X shift | Dock lift above PCB |
 |---|---|---|---|---|
-| TBS Crossfire Nano RX | CH2 / CH1 / 5V IN / GND (front row, 4 holes) | 1.0 mm holes | 0 | 2.55 mm ? pins pass through holes; body rests on header insulator |
-| TBS Crossfire Diversity Nano RX | CH2 / CH1 / 5V IN / GND (pads 3?6 of the 6-hole front row) | 1.0 mm holes | **?2.54 mm** (body shifted left so pins 1?4 meet CH2..GND, not CH4..CH1) | 2.55 mm ? pins pass through holes |
-| RadioMaster RP1 V2 | RX / TX / 5V / G | solid pads, no hole | 0 | 7.65 mm ? pad centres touch header pin tips from above |
-| RadioMaster RP3 V2 | R / T / 5V / G | 1.0 mm holes | 0 | 2.55 mm ? pins pass through holes |
-| RadioMaster RP4TD | RX / TX / 5V / GND | solid pads, no hole | 0 | 7.50 mm ? pad centres touch header pin tips from above |
+| TBS Crossfire Nano RX | CH2 / CH1 / 5V IN / GND (front row, 4 holes) | 1.0 mm holes | 0 | **1.60 mm** ? PCB underside rests on the black spacer; pins pass through holes |
+| TBS Crossfire Diversity Nano RX | CH2 / CH1 / 5V IN / GND (pads 3?6 of the 6-hole front row) | 1.0 mm holes | **?2.54 mm** (body shifted left so pins 1?4 meet CH2..GND, not CH4..CH1) | **1.50 mm** ? PCB underside rests on the black spacer; pins pass through holes |
+| RadioMaster RP1 V2 | RX / TX / 5V / G (pads at ?5.08 / ?2.54 / 0 / +2.54 mm, pins at ?3.81 / ?1.27 / +1.27 / +3.81 mm) | solid pads, no holes | **?1.27 mm** | **1.65 mm** ? PCB underside rests on the black spacer; each pin sits in the gap beside its own pad |
+| RadioMaster RP3 V2 | R / T / 5V / G (pad holes on pins 1?4) | 1.0 mm holes | 0 | **1.50 mm** ? PCB underside rests on the black spacer; pins pass through holes |
+| RadioMaster RP4TD | RX / TX / 5V / GND (pads at ?5.08 / ?2.54 / 0 / +2.54 mm, pins at ?3.81 / ?1.27 / +1.27 / +3.81 mm) | solid pads, no holes | **?1.27 mm** | **1.50 mm** ? PCB underside rests on the black spacer; each pin sits in the gap beside its own pad |
 
 ## Footprint and dock geometry
 
@@ -99,14 +101,14 @@ and GND pads sit exactly on header pins 1?4 (footprint x = ?3.81, ?1.27, +1.27, 
   at local ?X is a square 1.7 mm pad, pins 2?4 are oval 1.7 mm pads, all with 1.0 mm drills.
 - Origin at the pin-row centre. Pin row along local X at y = 0; header insulator spans
   x ?5.08 mm, y ?1.25 mm. Receiver bodies extend towards local **?Y**, with their CRSF pad
-  centres on the header pin row (local y = 0) so pins and pads coincide.
-- TBS Diversity shifts left 2.54 mm; RP1/RP4TD are lifted 7.5?7.65 mm so their solid pads
-  rest on the pin tips; TBS Nano/Diversity and RP3 rest 2.55 mm up on the header insulator
-  with pins through their pad holes.
-- Body union: local **x ?11.54..+8.15 mm**, y **?23.05..+1.25 mm** (20.19 mm wide with the
-  shifted TBS Diversity body; 30.45 mm tall).
+  row centred on local y = 0.
+- Every receiver PCB underside rests on the 2.5 mm black spacer (lifts 1.50?1.65 mm above the
+  carrier): TBS Nano/Diversity, RP3 pins pass through pad holes; RP1/RP4TD sit one half-pitch
+  (1.27 mm) shifted left so each pin sits in the gap beside its pad.
+- Body union: local **x ?11.54..+6.88 mm**, y **?23.05..+1.25 mm** (18.42 mm wide with the
+  shifted TBS Diversity and half-pitch solid-pad bodies; 24.30 mm tall).
 - Header handling zone: local y reaches +4.0 mm on the far side of the header.
-- Courtyard: local **x ?11.79..+8.40 mm**, y **?23.30..+4.0 mm (20.19 x 27.30 mm)**.
+- Courtyard: local **x ?11.79..+7.13 mm**, y **?23.30..+4.0 mm (18.92 x 27.30 mm)**.
 - Six 3D model entries, all first-party: the 1x4 header STEP + five receiver STEP bodies,
   all referenced as `${KIPRJMOD}/models/<slug>.step`; model offsets encode the pad-aligned
   dock transforms above.
@@ -132,11 +134,12 @@ validation and viewer reference board details.
 
 Demo board: **0 DRC violations, 0 unconnected pads, 0 footprint errors**
 (`reports/demo-drc.rpt`). `tools/check_footprint.py` passes all checks
-(`reports/validation.json`): header pad positions/types/drills, six model entries, pad-aligned
-model offsets (pins through holes for TBS Nano/Diversity + RP3; solid pad centres on pin tips
-for RP1/RP4TD; TBS Diversity shifted ?2.54 mm so pins 1?4 meet CH2/CH1/5V/GND), overlay GLB
-translations, courtyard and reference-board extents, envelope dimensions, per-receiver GLB
-header nodes, and demo-board clearance to the board edge and all four M3 holes.
+(`reports/validation.json`): header pad positions/types/drills, six model entries, spacer-seated
+model offsets (all PCB undersides on the 2.5 mm black spacer; pins through holes for TBS
+Nano/Diversity + RP3; solid-pad RP1/RP4TD shifted ?1.27 mm so pins sit beside their pads; TBS
+Diversity shifted ?2.54 mm so pins 1?4 meet CH2/CH1/5V/GND), overlay GLB translations,
+courtyard and reference-board extents, envelope dimensions, per-receiver GLB header nodes,
+and demo-board clearance to the board edge and all four M3 holes.
 
 ```powershell
 & 'C:\Program Files\KiCad\8.0\bin\kicad-cli.exe' pcb drc --output reports\demo-drc.rpt CRSF-ELRS-Receiver-Bay.kicad_pcb
@@ -196,13 +199,16 @@ Key tools (run with a suitable Python as noted in the docstrings):
 
 The design was originally placed on
 [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1)
-as bottom-side J8. The earlier revision used a narrower, non-pad-aligned dock; the
-pad-aligned revision here has a **20.19 x 27.30 mm** courtyard because the TBS Diversity body
-shifts 2.54 mm left of the header. That wider bay must be re-placed and re-validated on the
-CM5 AIO V1 floorplan before reuse there; the old J8 position is not claimed as verified for
-this revision. The standalone repo's own 42 x 50 mm demo board is validated for this
-revision (courtyard u 9.21..29.40, v 6.70..34.00 mm; 6.70 mm edge gap, 2.11 mm to the nearest
-M3 hole).
+as bottom-side J8. This revision seats every receiver on the black spacer and shifts TBS
+Diversity ?2.54 mm (plus RP1/RP4TD ?1.27 mm sideways), giving a **18.92 x 27.30 mm**
+courtyard. At the old CM5 J8 origin (u = 90.0 mm, bottom, rotated 180?) the TBS Diversity body
+would still reach u = 101.54 mm ? 1.54 mm past the 100 mm board edge ? so **the old CM5 J8
+position and clearance numbers are not valid for this revision**. CM5 AIO V1 needs a new bay
+placement/floorplan check before syncing this footprint. The standalone demo board is the
+validated placement for this revision: courtyard u 9.21..28.13 mm, v 6.70..34.00 mm; 6.70 mm
+to the top edge and 2.11 mm to the nearest M3 hole courtyard. The optional Adafruit BNO085
+breakout THT pin field in the old CM5 corner remains a bay conflict whenever the bay is
+populated.
 
 ## Regeneration (quick reference)
 

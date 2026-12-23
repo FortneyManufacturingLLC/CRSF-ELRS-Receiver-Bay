@@ -142,7 +142,7 @@ CATALOG = {
         "pad_inset_mm": 0.90,
         "pad_holes": True,
         "pad_hole_mm": 1.00,
-        "dock_lift_mm": 2.55,
+        "dock_lift_mm": 1.60,
         "pcb_underside_mm": 0.90,
     },
     "tbs_crossfire_diversity_nano_rx": {
@@ -161,7 +161,7 @@ CATALOG = {
         "pad_inset_mm": 0.95,
         "pad_holes": True,
         "pad_hole_mm": 1.00,
-        "dock_lift_mm": 2.55,
+        "dock_lift_mm": 1.50,
         "pcb_underside_mm": 1.00,
     },
     "radiomaster_rp1_v2": {
@@ -174,13 +174,13 @@ CATALOG = {
         "published": "13 x 11 x 3 mm",
         "antennas": 1,
         "connector": "4 solid solder pads RX TX 5V G (2.54 mm pitch, no drilled holes); U.FL antenna",
-        "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+        "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch; body shifted -1.27 mm so pins 1..4 sit in the gaps beside their pads",
         "pad_xs_mm": [-3.81, -1.27, 1.27, 3.81],
         "crsf_pad_indices": [0, 1, 2, 3],
         "pad_inset_mm": 0.65,
         "pad_holes": False,
         "pad_hole_mm": 0.0,
-        "dock_lift_mm": 7.65,
+        "dock_lift_mm": 1.65,
         "pcb_underside_mm": 0.85,
     },
     "radiomaster_rp3_v2": {
@@ -199,7 +199,7 @@ CATALOG = {
         "pad_inset_mm": 0.725,
         "pad_holes": True,
         "pad_hole_mm": 1.0,
-        "dock_lift_mm": 2.55,
+        "dock_lift_mm": 1.50,
         "pcb_underside_mm": 1.00,
     },
     "radiomaster_rp4td": {
@@ -212,13 +212,13 @@ CATALOG = {
         "published": "23.7 x 16.3 x 4.0 mm",
         "antennas": 2,
         "connector": "4 solid solder pads RX TX 5V GND (2.54 mm pitch, no drilled holes); 2x U.FL antenna",
-        "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+        "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch; body shifted -1.27 mm so pins 1..4 sit in the gaps beside their pads",
         "pad_xs_mm": [-3.81, -1.27, 1.27, 3.81],
         "crsf_pad_indices": [0, 1, 2, 3],
         "pad_inset_mm": 0.725,
         "pad_holes": False,
         "pad_hole_mm": 0.0,
-        "dock_lift_mm": 7.50,
+        "dock_lift_mm": 1.50,
         "pcb_underside_mm": 1.00,
     },
 }
@@ -226,27 +226,33 @@ MODEL_ORDER = list(CATALOG.keys())
 
 
 def dock_metrics(slug: str) -> dict:
-    """Pad-aligned dock transform for a receiver.
+    """Pad docking transform for a receiver relative to the 1x4 header.
 
     Header pins (receiver-side RX, TX, 5V, GND) sit at footprint local
-    (x, y) = (-3.81, 0), (-1.27, 0), (+1.27, 0), (+3.81, 0).  Each receiver is moved so
-    its selected CRSF pads (``crsf_pad_indices``) coincide with those pins in X/Y:
-    * selected pads with holes: header pins pass through the pad holes; the receiver
-      rests on top of the header insulator (lift = HEADER_PLASTIC_H + 0.05 mm);
-    * selected solid pads: the pad centres touch the header pin tips from above
-      (lift = HEADER_PIN_H - receiver PCB underside height).
+    (x, y) = (-3.81, 0), (-1.27, 0), (+1.27, 0), (+3.81, 0).  Every receiver's PCB
+    underside rests directly on the black header insulator:
+        lift = HEADER_PLASTIC_H - pcb_underside_mm.
+    * Through-hole pad rows (TBS Nano, TBS Diversity, RadioMaster RP3 V2): selected pad
+      centres coincide with the header pins (x shift centres the selected pads on pins
+      1..4); the pins pass through the pad holes.
+    * Solid pad rows (RadioMaster RP1 V2, RP4TD): the body is shifted sideways by half a
+      2.54 mm pitch (x shift -= 1.27 mm), so each pin sits in the gap immediately to the
+      right of its own solder pad (RX/TX/5V/GND) instead of under it; pads and pins remain
+      on the same row at the top of the black insulator.
     Returns offsets in model/overlay terms:
       x_shift  - added to receiver canonical X (and footprint model offset x)
       pad_y    - canonical model Y of the selected pad-row centre
       offset_y - footprint model offset y (= -pad_y)
-      lift      - height above the carrier PCB (footprint model offset z / overlay Y)
+      lift      - height of receiver model base above carrier PCB (footprint offset z / overlay Y)
       overlay_z - overlay GLB Z translation (= DOCK_GAP - offset_y)
     """
     cat = CATALOG[slug]
     sel_xs = [cat["pad_xs_mm"][i] for i in cat["crsf_pad_indices"]]
     x_shift = -sum(sel_xs) / 4.0
+    if not cat["pad_holes"]:
+        x_shift -= HEADER_PITCH / 2.0  # pins beside the pads, not under them
     pad_y = -cat["length"] / 2.0 + cat["pad_inset_mm"]
-    lift = cat["dock_lift_mm"]
+    lift = HEADER_PLASTIC_H - cat["pcb_underside_mm"]  # receiver PCB underside on black spacer
     return {
         "x_shift": round(x_shift, 4),
         "pad_y": round(pad_y, 4),
@@ -255,7 +261,10 @@ def dock_metrics(slug: str) -> dict:
         "lift": round(lift, 4),
         "overlay_z": round(DOCK_GAP - (-pad_y), 4),
         "selected_pad_xs_mm": sel_xs,
+        "pad_alignment": "holes_on_pins" if cat["pad_holes"] else "pins_beside_pads",
+        "pin_offset_from_pad_mm": 0.0 if cat["pad_holes"] else round(HEADER_PITCH / 2.0, 3),
         "aligned_pad_xs_mm": [round(x + x_shift, 3) for x in sel_xs],
+        "header_pin_xs_mm": list(HEADER_XS),
     }
 
 
@@ -477,7 +486,7 @@ def build_radiomaster_rp1() -> RxBuilder:
         (-4.2, -0.4, 90, BROWN), (4.4, 1.3, 0, BROWN), (2.6, 4.7, 90, BROWN),
     ]:
         b.passive_top(x, y, rot=rot, color=col, zt=zt, size=(0.95, 0.45, 0.40))
-    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -6.5, w=2.00, depth=1.30, hole=0.0)  # solid pads, RX TX 5V G
+    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -6.5, w=1.80, depth=1.30, hole=0.0)  # solid pads, RX TX 5V G
     # small BOOT pad on the right edge
     b.box(4.55, 5.5, -4.35, -3.45, zt, zt + 0.045, PAD_GOLD)
     b.silk_box(4.0, 5.55, 0.9, 0.12, zt)
@@ -580,7 +589,7 @@ def build_radiomaster_rp4td() -> RxBuilder:
         (1.8, 5.7, 90, BROWN), (-2.2, 5.8, 0, TAN),
     ]:
         b.passive_top(x, y, rot=rot, color=col, zt=zt, size=(0.95, 0.45, 0.40))
-    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -11.85, w=2.05, depth=1.45, hole=0.0)  # solid pads, RX TX 5V GND
+    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -11.85, w=1.80, depth=1.45, hole=0.0)  # solid pads, RX TX 5V GND
     return b
 
 
@@ -822,7 +831,7 @@ def _receiver_glb_entry(slug: str, b: RxBuilder, align_pad_edge: bool):
         "thickness_mm": cat["thickness"],
         "antennas": cat["antennas"],
         "pad_holes": cat["pad_holes"],
-        "pad_alignment": "through-hole pads: header pins pass through holes; receiver rests on header insulator" if cat["pad_holes"] else "solid pads: pad centres touch header pin tips",
+        "pad_alignment": "through-hole pads: receiver PCB rests on the black header spacer; header pins pass through the pad holes" if cat["pad_holes"] else "solid pads: receiver PCB rests on the black header spacer; body shifted -1.27 mm so each pin sits beside its pad (in the gap between pads)",
         "dock": dk,
     }
     return slug, groups, translation, extras
@@ -1015,7 +1024,7 @@ def make_footprint_text() -> str:
         '\t(generator "pcbnew")',
         '\t(generator_version "8.0")',
         '\t(layer "F.Cu")',
-        '\t(descr "CRSF/ELRS receiver bay: straight through-hole 1x4 2.54 mm pitch male pin header (pin1 RX, pin2 TX, pin3 5V, pin4 GND) + pad-aligned 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. Header pins align with each receiver CRSF pads (through-hole pads on TBS Nano/Diversity and RP3; solid pads touching pin tips on RP1/RP4TD); TBS Diversity body is shifted left 2.54 mm so pins 1..4 meet CH2/CH1/5V/GND.")',
+        '\t(descr "CRSF/ELRS receiver bay: straight through-hole 1x4 2.54 mm pitch male pin header (pin1 RX, pin2 TX, pin3 5V, pin4 GND) + pad-aligned 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. Every receiver PCB rests on the black header insulator. Hole pads (TBS Nano/Diversity, RP3) sit on header pins 1..4; solid-pad bodies (RP1/RP4TD) are shifted -1.27 mm sideways so each pin sits in the gap beside its pad; TBS Diversity body is shifted left 2.54 mm so pins 1..4 meet CH2/CH1/5V/GND.")',
         '\t(tags "CRSF ELRS Crossfire receiver pin header 2.54mm 1x4 RP1 RP3 RP4TD dock pad-aligned")',
         _prop("Reference", "REF**", 0, y1 + 1.8, "F.SilkS"),
         _prop("Value", FOOTPRINT_NAME, 0, y1 + 3.0, "F.Fab"),
@@ -1113,7 +1122,7 @@ def main():
             "dock_pinout": {"1": "RX (receiver input -> carrier UART TX / CRSF_TX)",
                             "2": "TX (receiver output -> carrier UART RX / CRSF_RX)",
                             "3": "5V", "4": "GND"},
-            "pad_alignment_rule": "Each receiver is translated so its selected CRSF pads coincide with header pins 1..4 in X and Y. Through-hole pads (TBS Nano, TBS Diversity, RadioMaster RP3 V2) receive the pins and the receiver rests on the header insulator; solid pads (RadioMaster RP1 V2, RP4TD) touch the header pin tips from above.",
+            "pad_alignment_rule": "Every receiver PCB underside rests on the black header insulator (lift = 2.5 mm - PCB underside). Through-hole rows (TBS Nano, TBS Diversity, RP3 V2) are shifted so selected CRSF pads sit on header pins 1..4 and the pins pass through the holes. Solid pad rows (RP1 V2, RP4TD) are shifted sideways by an extra -1.27 mm (half pitch) so each pin sits in the gap beside its own pad (RX/TX/5V/GND) instead of under it.",
             "pin1_x_mm": HEADER_XS[0],
             "header_pin_xs_mm": HEADER_XS,
             "header_pin_y_mm": 0.0,

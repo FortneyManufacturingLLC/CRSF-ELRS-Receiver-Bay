@@ -10,7 +10,7 @@
       "3": "5V",
       "4": "GND"
     },
-    "pad_alignment_rule": "Each receiver is translated so its selected CRSF pads coincide with header pins 1..4 in X and Y. Through-hole pads (TBS Nano, TBS Diversity, RadioMaster RP3 V2) receive the pins and the receiver rests on the header insulator; solid pads (RadioMaster RP1 V2, RP4TD) touch the header pin tips from above.",
+    "pad_alignment_rule": "Every receiver PCB underside rests on the black header insulator (lift = 2.5 mm - PCB underside). Through-hole rows (TBS Nano, TBS Diversity, RP3 V2) are shifted so selected CRSF pads sit on header pins 1..4 and the pins pass through the holes. Solid pad rows (RP1 V2, RP4TD) are shifted sideways by an extra -1.27 mm (half pitch) so each pin sits in the gap beside its own pad (RX/TX/5V/GND) instead of under it.",
     "pin1_x_mm": -3.81,
     "header_pin_xs_mm": [
       -3.81,
@@ -32,20 +32,20 @@
     "body_union_local_mm": [
       -11.54,
       -23.05,
-      8.15,
+      6.88,
       1.25
     ],
     "courtyard_local_mm": [
       -11.79,
       -23.3,
-      8.4,
+      7.13,
       4.0
     ],
     "courtyard_xy_mm": [
-      20.19,
+      18.92,
       27.3
     ],
-    "max_height_above_carrier_mm": 11.5
+    "max_height_above_carrier_mm": 8.5
   },
   "header": {
     "slug": "pin_header_1x04_2.54mm_male_vertical",
@@ -116,7 +116,7 @@
       "pad_inset_mm": 0.9,
       "pad_holes": true,
       "pad_hole_mm": 1.0,
-      "dock_lift_mm": 2.55,
+      "dock_lift_mm": 1.6,
       "pcb_underside_mm": 0.9,
       "step": "models/tbs_crossfire_nano_rx.step",
       "glb": "models/tbs_crossfire_nano_rx.glb",
@@ -137,14 +137,14 @@
       "dock_model_offset_mm": {
         "x": -0.0,
         "y": 8.1,
-        "z": 2.55
+        "z": 1.6
       },
       "dock": {
         "x_shift": -0.0,
         "pad_y": -8.1,
         "offset_x": -0.0,
         "offset_y": 8.1,
-        "lift": 2.55,
+        "lift": 1.6,
         "overlay_z": -5.7,
         "selected_pad_xs_mm": [
           -3.81,
@@ -152,7 +152,15 @@
           1.27,
           3.81
         ],
+        "pad_alignment": "holes_on_pins",
+        "pin_offset_from_pad_mm": 0.0,
         "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "header_pin_xs_mm": [
           -3.81,
           -1.27,
           1.27,
@@ -161,7 +169,7 @@
       },
       "overlay_translation_mm": {
         "x": -0.0,
-        "y": 2.55,
+        "y": 1.6,
         "z": -5.7
       },
       "solids": 132
@@ -194,7 +202,7 @@
       "pad_inset_mm": 0.95,
       "pad_holes": true,
       "pad_hole_mm": 1.0,
-      "dock_lift_mm": 2.55,
+      "dock_lift_mm": 1.5,
       "pcb_underside_mm": 1.0,
       "step": "models/tbs_crossfire_diversity_nano_rx.step",
       "glb": "models/tbs_crossfire_diversity_nano_rx.glb",
@@ -215,14 +223,14 @@
       "dock_model_offset_mm": {
         "x": -2.54,
         "y": 11.05,
-        "z": 2.55
+        "z": 1.5
       },
       "dock": {
         "x_shift": -2.54,
         "pad_y": -11.05,
         "offset_x": -2.54,
         "offset_y": 11.05,
-        "lift": 2.55,
+        "lift": 1.5,
         "overlay_z": -8.65,
         "selected_pad_xs_mm": [
           -1.27,
@@ -230,7 +238,15 @@
           3.81,
           6.35
         ],
+        "pad_alignment": "holes_on_pins",
+        "pin_offset_from_pad_mm": 0.0,
         "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "header_pin_xs_mm": [
           -3.81,
           -1.27,
           1.27,
@@ -239,7 +255,7 @@
       },
       "overlay_translation_mm": {
         "x": -2.54,
-        "y": 2.55,
+        "y": 1.5,
         "z": -8.65
       },
       "solids": 239
@@ -254,7 +270,7 @@
       "published": "13 x 11 x 3 mm",
       "antennas": 1,
       "connector": "4 solid solder pads RX TX 5V G (2.54 mm pitch, no drilled holes); U.FL antenna",
-      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch; body shifted -1.27 mm so pins 1..4 sit in the gaps beside their pads",
       "pad_xs_mm": [
         -3.81,
         -1.27,
@@ -270,7 +286,7 @@
       "pad_inset_mm": 0.65,
       "pad_holes": false,
       "pad_hole_mm": 0.0,
-      "dock_lift_mm": 7.65,
+      "dock_lift_mm": 1.65,
       "pcb_underside_mm": 0.85,
       "step": "models/radiomaster_rp1_v2.step",
       "glb": "models/radiomaster_rp1_v2.glb",
@@ -289,16 +305,16 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": -0.0,
+        "x": -1.27,
         "y": 5.85,
-        "z": 7.65
+        "z": 1.65
       },
       "dock": {
-        "x_shift": -0.0,
+        "x_shift": -1.27,
         "pad_y": -5.85,
-        "offset_x": -0.0,
+        "offset_x": -1.27,
         "offset_y": 5.85,
-        "lift": 7.65,
+        "lift": 1.65,
         "overlay_z": -3.45,
         "selected_pad_xs_mm": [
           -3.81,
@@ -306,7 +322,15 @@
           1.27,
           3.81
         ],
+        "pad_alignment": "pins_beside_pads",
+        "pin_offset_from_pad_mm": 1.27,
         "aligned_pad_xs_mm": [
+          -5.08,
+          -2.54,
+          0.0,
+          2.54
+        ],
+        "header_pin_xs_mm": [
           -3.81,
           -1.27,
           1.27,
@@ -314,8 +338,8 @@
         ]
       },
       "overlay_translation_mm": {
-        "x": -0.0,
-        "y": 7.65,
+        "x": -1.27,
+        "y": 1.65,
         "z": -3.45
       },
       "solids": 106
@@ -346,7 +370,7 @@
       "pad_inset_mm": 0.725,
       "pad_holes": true,
       "pad_hole_mm": 1.0,
-      "dock_lift_mm": 2.55,
+      "dock_lift_mm": 1.5,
       "pcb_underside_mm": 1.0,
       "step": "models/radiomaster_rp3_v2.step",
       "glb": "models/radiomaster_rp3_v2.glb",
@@ -367,14 +391,14 @@
       "dock_model_offset_mm": {
         "x": -0.0,
         "y": 10.275,
-        "z": 2.55
+        "z": 1.5
       },
       "dock": {
         "x_shift": -0.0,
         "pad_y": -10.275,
         "offset_x": -0.0,
         "offset_y": 10.275,
-        "lift": 2.55,
+        "lift": 1.5,
         "overlay_z": -7.875,
         "selected_pad_xs_mm": [
           -3.81,
@@ -382,7 +406,15 @@
           1.27,
           3.81
         ],
+        "pad_alignment": "holes_on_pins",
+        "pin_offset_from_pad_mm": 0.0,
         "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "header_pin_xs_mm": [
           -3.81,
           -1.27,
           1.27,
@@ -391,7 +423,7 @@
       },
       "overlay_translation_mm": {
         "x": -0.0,
-        "y": 2.55,
+        "y": 1.5,
         "z": -7.875
       },
       "solids": 145
@@ -406,7 +438,7 @@
       "published": "23.7 x 16.3 x 4.0 mm",
       "antennas": 2,
       "connector": "4 solid solder pads RX TX 5V GND (2.54 mm pitch, no drilled holes); 2x U.FL antenna",
-      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch; body shifted -1.27 mm so pins 1..4 sit in the gaps beside their pads",
       "pad_xs_mm": [
         -3.81,
         -1.27,
@@ -422,7 +454,7 @@
       "pad_inset_mm": 0.725,
       "pad_holes": false,
       "pad_hole_mm": 0.0,
-      "dock_lift_mm": 7.5,
+      "dock_lift_mm": 1.5,
       "pcb_underside_mm": 1.0,
       "step": "models/radiomaster_rp4td.step",
       "glb": "models/radiomaster_rp4td.glb",
@@ -441,16 +473,16 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": -0.0,
+        "x": -1.27,
         "y": 11.125,
-        "z": 7.5
+        "z": 1.5
       },
       "dock": {
-        "x_shift": -0.0,
+        "x_shift": -1.27,
         "pad_y": -11.125,
-        "offset_x": -0.0,
+        "offset_x": -1.27,
         "offset_y": 11.125,
-        "lift": 7.5,
+        "lift": 1.5,
         "overlay_z": -8.725,
         "selected_pad_xs_mm": [
           -3.81,
@@ -458,7 +490,15 @@
           1.27,
           3.81
         ],
+        "pad_alignment": "pins_beside_pads",
+        "pin_offset_from_pad_mm": 1.27,
         "aligned_pad_xs_mm": [
+          -5.08,
+          -2.54,
+          0.0,
+          2.54
+        ],
+        "header_pin_xs_mm": [
           -3.81,
           -1.27,
           1.27,
@@ -466,8 +506,8 @@
         ]
       },
       "overlay_translation_mm": {
-        "x": -0.0,
-        "y": 7.5,
+        "x": -1.27,
+        "y": 1.5,
         "z": -8.725
       },
       "solids": 163
