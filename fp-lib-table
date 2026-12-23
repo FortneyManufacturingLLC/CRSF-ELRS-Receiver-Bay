@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "CRSF-ELRS-Receiver-Bay") (type "KiCad") (uri "${KIPRJMOD}/CRSF-ELRS-Receiver-Bay.pretty") (options "") (descr "CRSF/ELRS receiver bay footprint (JST-GH 4P + 3D overlay of five receivers)"))
+)

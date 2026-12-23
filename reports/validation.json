@@ -1,0 +1,59 @@
+{
+  "tool": "tools/check_footprint.py",
+  "footprint": "CRSF-ELRS-Receiver-Bay:CRSF_ELRS_Receiver_Bay",
+  "courtyard_local_mm": [
+    -9.25,
+    -26.65,
+    9.25,
+    10.0
+  ],
+  "signal_pads_local_mm": {
+    "1": [
+      -1.875,
+      -1.85
+    ],
+    "2": [
+      -0.625,
+      -1.85
+    ],
+    "3": [
+      0.625,
+      -1.85
+    ],
+    "4": [
+      1.875,
+      -1.85
+    ]
+  },
+  "model_entries": 6,
+  "standalone_glb_nodes": [
+    "tbs_crossfire_nano_rx",
+    "tbs_crossfire_diversity_nano_rx",
+    "radiomaster_rp1_v2",
+    "radiomaster_rp3_v2",
+    "radiomaster_rp4td"
+  ],
+  "demo_board": {
+    "footprints": [
+      "J8",
+      "MH1",
+      "MH2",
+      "MH3",
+      "MH4"
+    ],
+    "j8_origin_uv_mm": [
+      21.0,
+      30.0
+    ],
+    "bay_courtyard_uv_mm": [
+      11.75,
+      3.35,
+      30.25,
+      40.0
+    ],
+    "board_edge_gap_mm": 3.35,
+    "nearest_mounting_hole_gap_mm": 4.65
+  },
+  "failures": [],
+  "status": "PASS"
+}

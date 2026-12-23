@@ -1,0 +1,15 @@
+# KiCad local/generated state
+*.kicad_prl
+*-bak
+*-backups/
+fp-info-cache
+preview/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+Thumbs.db
+.DS_Store

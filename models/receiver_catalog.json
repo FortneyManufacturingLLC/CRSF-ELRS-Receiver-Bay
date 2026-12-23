@@ -1,0 +1,188 @@
+{
+  "generated_by": "tools/generate_receivers.py",
+  "copyright": "Copyright (c) 2026 Fortney Manufacturing LLC",
+  "license": "CERN-OHL-S-2.0",
+  "dock": {
+    "connector": "JST GH SM04B-GHS-TB(LF)(SN), 1.25 mm, side entry SMT (LCSC C189895)",
+    "dock_pinout": {
+      "1": "RX (receiver input -> carrier UART TX / CRSF_TX)",
+      "2": "TX (receiver output -> carrier UART RX / CRSF_RX)",
+      "3": "5V",
+      "4": "GND"
+    },
+    "dock_gap_mm": 2.4,
+    "plug_cable_zone_mm": 10.0,
+    "courtyard_margin_mm": 0.25,
+    "receiver_union_xy_mm": [
+      18.0,
+      24.0
+    ]
+  },
+  "receivers": {
+    "tbs_crossfire_nano_rx": {
+      "name": "TBS Crossfire Nano RX",
+      "short": "TBS CF Nano",
+      "manufacturer": "Team BlackSheep",
+      "length": 18.0,
+      "width": 11.0,
+      "thickness": 3.6,
+      "published": "11 x 18 mm (thickness not published)",
+      "antennas": 1,
+      "connector": "solder pads only (2.54 mm front + 2.0 mm side); U.FL antenna",
+      "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
+      "step": "models/tbs_crossfire_nano_rx.step",
+      "bbox_mm": {
+        "x": [
+          -5.5,
+          5.5
+        ],
+        "y": [
+          -9.0,
+          9.0
+        ],
+        "z": [
+          0.0,
+          3.6
+        ]
+      },
+      "dock_model_offset_mm": {
+        "x": 0.0,
+        "y": 11.4,
+        "z": 0.0
+      },
+      "solids": 132
+    },
+    "tbs_crossfire_diversity_nano_rx": {
+      "name": "TBS Crossfire Diversity Nano RX",
+      "short": "TBS CF Div Nano",
+      "manufacturer": "Team BlackSheep",
+      "length": 24.0,
+      "width": 18.0,
+      "thickness": 5.0,
+      "published": "24 x 18 x 5 mm",
+      "antennas": 2,
+      "connector": "solder pads only (2.54 mm front + 2.0 mm side); 2x U.FL antenna",
+      "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
+      "step": "models/tbs_crossfire_diversity_nano_rx.step",
+      "bbox_mm": {
+        "x": [
+          -9.0,
+          9.0
+        ],
+        "y": [
+          -12.0,
+          12.0
+        ],
+        "z": [
+          0.0,
+          5.0
+        ]
+      },
+      "dock_model_offset_mm": {
+        "x": 0.0,
+        "y": 14.4,
+        "z": 0.0
+      },
+      "solids": 239
+    },
+    "radiomaster_rp1_v2": {
+      "name": "RadioMaster RP1 V2",
+      "short": "RM RP1 V2",
+      "manufacturer": "RadioMaster",
+      "length": 13.0,
+      "width": 11.0,
+      "thickness": 3.0,
+      "published": "13 x 11 x 3 mm",
+      "antennas": 1,
+      "connector": "4 solder pads RX TX 5V G (no fitted connector); U.FL antenna",
+      "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+      "step": "models/radiomaster_rp1_v2.step",
+      "bbox_mm": {
+        "x": [
+          -5.5,
+          5.5
+        ],
+        "y": [
+          -6.5,
+          6.5
+        ],
+        "z": [
+          0.0,
+          3.0
+        ]
+      },
+      "dock_model_offset_mm": {
+        "x": 0.0,
+        "y": 8.9,
+        "z": 0.0
+      },
+      "solids": 130
+    },
+    "radiomaster_rp3_v2": {
+      "name": "RadioMaster RP3 V2",
+      "short": "RM RP3 V2",
+      "manufacturer": "RadioMaster",
+      "length": 22.0,
+      "width": 13.0,
+      "thickness": 4.0,
+      "published": "22 x 13 x 4 mm",
+      "antennas": 2,
+      "connector": "4 solder pads R T 5V G (no fitted connector); 2x U.FL antenna",
+      "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+      "step": "models/radiomaster_rp3_v2.step",
+      "bbox_mm": {
+        "x": [
+          -6.5,
+          6.5
+        ],
+        "y": [
+          -11.0,
+          11.0
+        ],
+        "z": [
+          0.0,
+          4.0
+        ]
+      },
+      "dock_model_offset_mm": {
+        "x": 0.0,
+        "y": 13.4,
+        "z": 0.0
+      },
+      "solids": 161
+    },
+    "radiomaster_rp4td": {
+      "name": "RadioMaster RP4TD",
+      "short": "RM RP4TD",
+      "manufacturer": "RadioMaster",
+      "length": 23.7,
+      "width": 16.3,
+      "thickness": 4.0,
+      "published": "23.7 x 16.3 x 4.0 mm",
+      "antennas": 2,
+      "connector": "4 solder pads RX TX 5V GND (no fitted connector); 2x U.FL antenna",
+      "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+      "step": "models/radiomaster_rp4td.step",
+      "bbox_mm": {
+        "x": [
+          -8.15,
+          8.15
+        ],
+        "y": [
+          -11.85,
+          11.85
+        ],
+        "z": [
+          0.0,
+          4.0
+        ]
+      },
+      "dock_model_offset_mm": {
+        "x": 0.0,
+        "y": 14.25,
+        "z": 0.0
+      },
+      "solids": 187
+    }
+  }
+}
