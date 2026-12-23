@@ -152,8 +152,8 @@ def build() -> BoardBuilder:
 
     # ---- J8 courtyard: local ±9.25 x -26.65..+4.0 -> overlay Z -24.25..+6.4 ----
     cy0, cy1 = 0.070, 0.095
-    cx0, cx1 = -9.25, 9.25
-    cz0, cz1 = -24.25, 6.4
+    cx0, cx1 = -11.79, 8.40
+    cz0, cz1 = -20.90, 6.4
     cw = 0.16
     b.bar_x("reference_footprint_courtyard", cx0, cx1, cz0, cw, cy0, cy1, COURTYARD_CYAN)
     b.bar_x("reference_footprint_courtyard", cx0, cx1, cz1, cw, cy0, cy1, COURTYARD_CYAN)

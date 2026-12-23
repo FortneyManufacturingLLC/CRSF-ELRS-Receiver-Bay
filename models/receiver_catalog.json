@@ -10,6 +10,7 @@
       "3": "5V",
       "4": "GND"
     },
+    "pad_alignment_rule": "Each receiver is translated so its selected CRSF pads coincide with header pins 1..4 in X and Y. Through-hole pads (TBS Nano, TBS Diversity, RadioMaster RP3 V2) receive the pins and the receiver rests on the header insulator; solid pads (RadioMaster RP1 V2, RP4TD) touch the header pin tips from above.",
     "pin1_x_mm": -3.81,
     "header_pin_xs_mm": [
       -3.81,
@@ -18,19 +19,33 @@
       3.81
     ],
     "header_pin_y_mm": 0.0,
-    "dock_gap_mm": 2.4,
+    "overlay_header_row_z_mm": 2.4,
     "header_zone_mm": 4.0,
+    "header_plastic_h_mm": 2.5,
+    "header_pin_h_mm": 8.5,
+    "header_pin_tail_mm": 3.0,
     "courtyard_margin_mm": 0.25,
     "receiver_union_xy_mm": [
       18.0,
       24.0
     ],
+    "body_union_local_mm": [
+      -11.54,
+      -23.05,
+      8.15,
+      1.25
+    ],
     "courtyard_local_mm": [
-      -9.25,
-      -26.65,
-      9.25,
+      -11.79,
+      -23.3,
+      8.4,
       4.0
-    ]
+    ],
+    "courtyard_xy_mm": [
+      20.19,
+      27.3
+    ],
+    "max_height_above_carrier_mm": 11.5
   },
   "header": {
     "slug": "pin_header_1x04_2.54mm_male_vertical",
@@ -48,6 +63,12 @@
     "insulator_height_mm": 2.5,
     "footprint_pad_mm": 1.7,
     "drill_mm": 1.0,
+    "pins_x_mm": [
+      -3.81,
+      -1.27,
+      1.27,
+      3.81
+    ],
     "pads": "1 RX, 2 TX, 3 5V, 4 GND (pin 1 at -X; receiver-side names)",
     "note": "Straight vertical 1x4 male header; a 4-pin female jumper cable plugs down from above. Pin row along X at footprint y = 0.",
     "step": "models/pin_header_1x04_2.54mm_male_vertical.step",
@@ -66,13 +87,7 @@
         8.5
       ]
     },
-    "solids": 17,
-    "pins_x_mm": [
-      -3.81,
-      -1.27,
-      1.27,
-      3.81
-    ]
+    "solids": 17
   },
   "receivers": {
     "tbs_crossfire_nano_rx": {
@@ -85,7 +100,24 @@
       "published": "11 x 18 mm (thickness not published)",
       "antennas": 1,
       "connector": "solder pads only (2.54 mm front + 2.0 mm side); U.FL antenna",
-      "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
+      "pads": "front row holes (2.54 mm): CH2=RX, CH1=TX, 5V IN, GND (pins 1..4); side row: CH3, CH4, SCL, SDA",
+      "pad_xs_mm": [
+        -3.81,
+        -1.27,
+        1.27,
+        3.81
+      ],
+      "crsf_pad_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pad_inset_mm": 0.9,
+      "pad_holes": true,
+      "pad_hole_mm": 1.0,
+      "dock_lift_mm": 2.55,
+      "pcb_underside_mm": 0.9,
       "step": "models/tbs_crossfire_nano_rx.step",
       "glb": "models/tbs_crossfire_nano_rx.glb",
       "bbox_mm": {
@@ -94,7 +126,7 @@
           5.5
         ],
         "y": [
-          -9.0,
+          -9.02,
           9.0
         ],
         "z": [
@@ -103,9 +135,34 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": 0.0,
-        "y": 11.4,
-        "z": 0.0
+        "x": -0.0,
+        "y": 8.1,
+        "z": 2.55
+      },
+      "dock": {
+        "x_shift": -0.0,
+        "pad_y": -8.1,
+        "offset_x": -0.0,
+        "offset_y": 8.1,
+        "lift": 2.55,
+        "overlay_z": -5.7,
+        "selected_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ]
+      },
+      "overlay_translation_mm": {
+        "x": -0.0,
+        "y": 2.55,
+        "z": -5.7
       },
       "solids": 132
     },
@@ -119,7 +176,26 @@
       "published": "24 x 18 x 5 mm",
       "antennas": 2,
       "connector": "solder pads only (2.54 mm front + 2.0 mm side); 2x U.FL antenna",
-      "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
+      "pads": "front row holes (2.54 mm): CH4, CH3, CH2=RX, CH1=TX, 5V IN, GND (pins 1..4 use the CH2..GND end); side row: BAT, GND, SDA, SCL, CH8..CH5",
+      "pad_xs_mm": [
+        -6.35,
+        -3.81,
+        -1.27,
+        1.27,
+        3.81,
+        6.35
+      ],
+      "crsf_pad_indices": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "pad_inset_mm": 0.95,
+      "pad_holes": true,
+      "pad_hole_mm": 1.0,
+      "dock_lift_mm": 2.55,
+      "pcb_underside_mm": 1.0,
       "step": "models/tbs_crossfire_diversity_nano_rx.step",
       "glb": "models/tbs_crossfire_diversity_nano_rx.glb",
       "bbox_mm": {
@@ -137,9 +213,34 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": 0.0,
-        "y": 14.4,
-        "z": 0.0
+        "x": -2.54,
+        "y": 11.05,
+        "z": 2.55
+      },
+      "dock": {
+        "x_shift": -2.54,
+        "pad_y": -11.05,
+        "offset_x": -2.54,
+        "offset_y": 11.05,
+        "lift": 2.55,
+        "overlay_z": -8.65,
+        "selected_pad_xs_mm": [
+          -1.27,
+          1.27,
+          3.81,
+          6.35
+        ],
+        "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ]
+      },
+      "overlay_translation_mm": {
+        "x": -2.54,
+        "y": 2.55,
+        "z": -8.65
       },
       "solids": 239
     },
@@ -152,8 +253,25 @@
       "thickness": 3.0,
       "published": "13 x 11 x 3 mm",
       "antennas": 1,
-      "connector": "4 solder pads RX TX 5V G (no fitted connector); U.FL antenna",
-      "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+      "connector": "4 solid solder pads RX TX 5V G (2.54 mm pitch, no drilled holes); U.FL antenna",
+      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+      "pad_xs_mm": [
+        -3.81,
+        -1.27,
+        1.27,
+        3.81
+      ],
+      "crsf_pad_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pad_inset_mm": 0.65,
+      "pad_holes": false,
+      "pad_hole_mm": 0.0,
+      "dock_lift_mm": 7.65,
+      "pcb_underside_mm": 0.85,
       "step": "models/radiomaster_rp1_v2.step",
       "glb": "models/radiomaster_rp1_v2.glb",
       "bbox_mm": {
@@ -171,11 +289,36 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": 0.0,
-        "y": 8.9,
-        "z": 0.0
+        "x": -0.0,
+        "y": 5.85,
+        "z": 7.65
       },
-      "solids": 130
+      "dock": {
+        "x_shift": -0.0,
+        "pad_y": -5.85,
+        "offset_x": -0.0,
+        "offset_y": 5.85,
+        "lift": 7.65,
+        "overlay_z": -3.45,
+        "selected_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ]
+      },
+      "overlay_translation_mm": {
+        "x": -0.0,
+        "y": 7.65,
+        "z": -3.45
+      },
+      "solids": 106
     },
     "radiomaster_rp3_v2": {
       "name": "RadioMaster RP3 V2",
@@ -186,8 +329,25 @@
       "thickness": 4.0,
       "published": "22 x 13 x 4 mm",
       "antennas": 2,
-      "connector": "4 solder pads R T 5V G (no fitted connector); 2x U.FL antenna",
-      "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+      "connector": "4 solder pads R T 5V G with plated through-holes (2.54 mm pitch); 2x U.FL antenna",
+      "pads": "holes RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 pass through the holes)",
+      "pad_xs_mm": [
+        -3.81,
+        -1.27,
+        1.27,
+        3.81
+      ],
+      "crsf_pad_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pad_inset_mm": 0.725,
+      "pad_holes": true,
+      "pad_hole_mm": 1.0,
+      "dock_lift_mm": 2.55,
+      "pcb_underside_mm": 1.0,
       "step": "models/radiomaster_rp3_v2.step",
       "glb": "models/radiomaster_rp3_v2.glb",
       "bbox_mm": {
@@ -205,11 +365,36 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": 0.0,
-        "y": 13.4,
-        "z": 0.0
+        "x": -0.0,
+        "y": 10.275,
+        "z": 2.55
       },
-      "solids": 161
+      "dock": {
+        "x_shift": -0.0,
+        "pad_y": -10.275,
+        "offset_x": -0.0,
+        "offset_y": 10.275,
+        "lift": 2.55,
+        "overlay_z": -7.875,
+        "selected_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ]
+      },
+      "overlay_translation_mm": {
+        "x": -0.0,
+        "y": 2.55,
+        "z": -7.875
+      },
+      "solids": 145
     },
     "radiomaster_rp4td": {
       "name": "RadioMaster RP4TD",
@@ -220,8 +405,25 @@
       "thickness": 4.0,
       "published": "23.7 x 16.3 x 4.0 mm",
       "antennas": 2,
-      "connector": "4 solder pads RX TX 5V GND (no fitted connector); 2x U.FL antenna",
-      "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+      "connector": "4 solid solder pads RX TX 5V GND (2.54 mm pitch, no drilled holes); 2x U.FL antenna",
+      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+      "pad_xs_mm": [
+        -3.81,
+        -1.27,
+        1.27,
+        3.81
+      ],
+      "crsf_pad_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pad_inset_mm": 0.725,
+      "pad_holes": false,
+      "pad_hole_mm": 0.0,
+      "dock_lift_mm": 7.5,
+      "pcb_underside_mm": 1.0,
       "step": "models/radiomaster_rp4td.step",
       "glb": "models/radiomaster_rp4td.glb",
       "bbox_mm": {
@@ -239,11 +441,36 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": 0.0,
-        "y": 14.25,
-        "z": 0.0
+        "x": -0.0,
+        "y": 11.125,
+        "z": 7.5
       },
-      "solids": 187
+      "dock": {
+        "x_shift": -0.0,
+        "pad_y": -11.125,
+        "offset_x": -0.0,
+        "offset_y": 11.125,
+        "lift": 7.5,
+        "overlay_z": -8.725,
+        "selected_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ],
+        "aligned_pad_xs_mm": [
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
+        ]
+      },
+      "overlay_translation_mm": {
+        "x": -0.0,
+        "y": 7.5,
+        "z": -8.725
+      },
+      "solids": 163
     }
   }
 }

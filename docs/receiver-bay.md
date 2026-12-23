@@ -5,13 +5,13 @@
 `Copyright (c) 2026 Fortney Manufacturing LLC`
 
 This repository packages a reusable KiCad receiver dock: one composite footprint carries a
-simple straight **1x4 2.54 mm pitch through-hole male pin header** and the overlaid 3D bodies
-of five popular receivers, so the union envelope can be checked for mechanical clearance
-before deciding which body fits a carrier board. The header and body models are separate
-named nodes; every receiver snapshot and per-receiver GLB includes the header so the
-mechanical relationship is always visible.
+straight **1x4 2.54 mm pitch through-hole male pin header** and pad-aligned 3D overlays of five
+popular receivers. Every receiver is translated so its CRSF pads coincide with header pins
+1–4 (RX, TX, 5V, GND); pads with a plated hole receive the header pin, while solid pads meet
+the header pin tips. The header and body models are separate named nodes; every receiver
+snapshot and per-receiver GLB includes the header so the pad-to-pin relationship is visible.
 
-![Receiver bodies: individual bodies with the 1x4 header and shared-dock overlay](images/receiver-bodies.png)
+![Receiver bodies: individual bodies with the 1x4 header and the pad-aligned overlay](images/receiver-bodies.png)
 
 ## 1. What is in the footprint
 
@@ -23,11 +23,11 @@ mechanical relationship is always visible.
 | Dock pinout | **1 = RX**, **2 = TX**, **3 = 5V**, **4 = GND** (receiver-side names) |
 | Carrier nets | pin 1 RX -> carrier UART TX (`CRSF_TX`); pin 2 TX -> carrier UART RX (`CRSF_RX`); pin 3 `5V`; pin 4 `GND` |
 | Receiver bodies | TBS Crossfire Nano RX; TBS Crossfire Diversity Nano RX; RadioMaster RP1 V2, RP3 V2 and RP4TD |
-| Origin | header pin-row centre. Pin row along local **X** at y = 0; receiver bodies extend towards local **−Y**; every receiver's CRSF pad edge sits 2.4 mm behind the pin row on a common dock line |
-| Header body | x ±5.08 mm, y ±1.25 mm (above the board to z = 8.5 mm; solder tails to z = −3.0 mm) |
-| Body union | local x ±9.0 mm, y −26.4 .. −2.4 mm (18.0 x 24.0 mm envelope) |
-| Header handling zone | local y reaches +4.0 mm on the pin-row side (2.75 mm beyond the insulator) |
-| Courtyard | x −9.25 .. +9.25 mm, y −26.65 .. +4.0 mm (18.5 x 30.65 mm = union envelope + 0.25 mm margin + header handling zone) |
+| Origin | header pin-row centre. Pin row along local **X** at y = 0; receiver bodies extend towards local **−Y**; every receiver's selected CRSF pad centres sit **on the header pin row (local y = 0)** |
+| Header body | x ±5.08 mm, y ±1.25 mm (above board to z = 8.5 mm; solder tails to z = −3.0 mm) |
+| Body union | local **x −11.54..+8.15 mm**, y **−23.05..+1.25 mm** (20.19 mm wide; TBS Diversity shifted left 2.54 mm) |
+| Header handling zone | local y reaches +4.0 mm on the far side of the header |
+| Courtyard | local **x −11.79..+8.40 mm**, y **−23.30..+4.0 mm (20.19 x 27.30 mm)** |
 
 This is **not a JST-GH or JST-SH connector**. It is the common 0.1-inch (2.54 mm) header
 soldered directly to the carrier board; a 4-pin female jumper/DuPont cable plugs down onto
@@ -39,8 +39,9 @@ the footprint. All six model entries (header + five receiver bodies) resolve und
 ### Wiring the dock
 
 The receivers themselves have solder pads (none of the five has a fitted 0.1-inch header).
-Use a 4-pin female jumper cable on the male header and solder the free ends to the receiver
-pads (or wire directly):
+The footprint's 3D overlay shows the pad-to-header alignment for direct header contact; in a
+wired carrier build, use a 4-pin female jumper cable on the male header and solder the free
+ends to the receiver pads:
 
 | Header pin | RadioMaster RP1 / RP3 / RP4TD pad | TBS Crossfire Nano / Diversity Nano pad | Carrier connection |
 |---|---|---|---|
@@ -49,32 +50,49 @@ pads (or wire directly):
 | 3 5V | 5V | 5V IN | protected 5 V rail |
 | 4 GND | GND | GND | ground |
 
-RX and TX are named from the **receiver's** point of view. RadioMaster prints its
-bottom-edge pads in the order `RX TX 5V G`; TBS labels the same CRSF signals CH2 (CRSF RX)
-and CH1 (CRSF TX), with 5 V / GND on the adjacent pad row. Cross the UART on the carrier:
-receiver TX -> carrier RX, receiver RX -> carrier TX.
+RX and TX are named from the **receiver's** point of view. RadioMaster prints its bottom-edge
+pads as `RX TX 5V G` / `R T 5V G`; TBS labels the same CRSF signals CH2 (CRSF RX) and CH1
+(CRSF TX), with 5 V / GND on the adjacent pad row. Cross the UART on the carrier: receiver
+TX -> carrier RX, receiver RX -> carrier TX.
 
-## 2. Receiver envelope data
+## 2. Receiver envelope and pad-docking data
 
-All dimensions in mm. Model bodies use +X across, +Y toward the antenna end, +Z up; the CRSF
-pad edge is at `y = −length/2`, the antenna end at `+length/2`, and `z = 0` is the lowest
-bottom-side component. The dock keeps every pad edge on the same line with the pin header
-2.4 mm beyond it; antennas extend away from the header.
+All dimensions in mm. Model bodies use +X across, +Y toward the antenna end, +Z up; the
+receiver's pad edge is at the bottom (−Y). The pad centres of the selected CRSF row are
+aligned with the header pins: in the footprint, the receiver's pad centre is at local y = 0
+(header pin row); in the overlay GLB, both are at Z = +2.4 mm.
 
 | Model | Envelope W x L x H | Published size | Antennas | CRSF pads / connector | Files |
 |---|---|---|---|---|---|
-| TBS Crossfire Nano RX | 11.0 x 18.0 x 3.6 (nominal) | 11 x 18 mm; thickness not published | 1x U.FL | Solder pads: 2.54 mm front row (GND, 5V IN, CH1, CH2) + 2.0 mm side row (CH3, CH4, BST SCL/SDA) | `models/tbs_crossfire_nano_rx.{step,glb}` |
-| TBS Crossfire Diversity Nano RX | 18.0 x 24.0 x 5.0 | 24 x 18 x 5 mm | 2x U.FL | Solder pads: 2.54 mm front row (6 pads: CH4..CH1, 5V IN, GND) + 2.0 mm side row (8 pads: BAT, GND, SCL, SDA, CH8..CH5) | `models/tbs_crossfire_diversity_nano_rx.{step,glb}` |
-| RadioMaster RP1 V2 | 11.0 x 13.0 x 3.0 | 13 x 11 x 3 mm | 1x U.FL | 4 solder pads RX, TX, 5V, G (bottom edge) + BOOT pad | `models/radiomaster_rp1_v2.{step,glb}` |
-| RadioMaster RP3 V2 | 13.0 x 22.0 x 4.0 | 22 x 13 x 4 mm | 2x U.FL | 4 solder pads R, T, 5V, G (bottom edge), bind button on right edge | `models/radiomaster_rp3_v2.{step,glb}` |
-| RadioMaster RP4TD | 16.3 x 23.7 x 4.0 | 23.7 x 16.3 x 4.0 mm | 2x U.FL | 4 solder pads RX, TX, 5V, GND (bottom edge), bind button on left edge, RGB LED top centre | `models/radiomaster_rp4td.{step,glb}` |
+| TBS Crossfire Nano RX | 11.0 x 18.0 x 3.6 (nominal) | 11 x 18 mm; thickness not published | 1x U.FL | Front row holes (2.54 mm): **CH2=RX, CH1=TX, 5V IN, GND**; side row: CH3, CH4, SCL, SDA | `models/tbs_crossfire_nano_rx.{step,glb}` |
+| TBS Crossfire Diversity Nano RX | 18.0 x 24.0 x 5.0 | 24 x 18 x 5 mm | 2x U.FL | Front row holes (2.54 mm, 6 pads): CH4, CH3, **CH2=RX, CH1=TX, 5V IN, GND**; side row: BAT, GND, SDA, SCL, CH8..CH5 | `models/tbs_crossfire_diversity_nano_rx.{step,glb}` |
+| RadioMaster RP1 V2 | 11.0 x 13.0 x 3.0 | 13 x 11 x 3 mm | 1x U.FL | **Solid pads, no holes (2.54 mm): RX, TX, 5V, G** + BOOT pad | `models/radiomaster_rp1_v2.{step,glb}` |
+| RadioMaster RP3 V2 | 13.0 x 22.0 x 4.0 | 22 x 13 x 4 mm | 2x U.FL | **Plated-hole pads (2.54 mm, 1.0 mm hole): R, T, 5V, G** | `models/radiomaster_rp3_v2.{step,glb}` |
+| RadioMaster RP4TD | 16.3 x 23.7 x 4.0 | 23.7 x 16.3 x 4.0 mm | 2x U.FL | **Solid pads, no holes (2.54 mm): RX, TX, 5V, GND** | `models/radiomaster_rp4td.{step,glb}` |
+
+### Pad-to-pin alignment (pins 1 RX, 2 TX, 3 5V, 4 GND)
+
+| Receiver | Pads placed on pins 1..4 | Pad style | Dock X shift | Dock lift above carrier PCB | Physical interpretation |
+|---|---|---|---|---|---|
+| TBS Crossfire Nano RX | CH2, CH1, 5V IN, GND (indices 0..3) | 1.0 mm plated holes | 0.00 mm | **2.55 mm** | Header pins pass through the four pad holes; receiver rests on the 2.5 mm header insulator |
+| TBS Crossfire Diversity Nano RX | CH2, CH1, 5V IN, GND (indices 2..5 of 6) | 1.0 mm plated holes | **−2.54 mm** | **2.55 mm** | Body shifted left 2.54 mm so pins 1–4 meet CH2..GND, not CH4..CH1; pins pass through holes |
+| RadioMaster RP1 V2 | RX, TX, 5V, G (indices 0..3) | Solid pads (no holes/vias) | 0.00 mm | **7.65 mm** | PCB underside sits at the 8.5 mm pin tips; pad centres touch the pin tips from above |
+| RadioMaster RP3 V2 | R, T, 5V, G (indices 0..3) | 1.0 mm plated holes | 0.00 mm | **2.55 mm** | Header pins pass through the four pad holes; receiver rests on the header insulator |
+| RadioMaster RP4TD | RX, TX, 5V, GND (indices 0..3) | Solid pads (no holes/vias) | 0.00 mm | **7.50 mm** | PCB underside sits at the 8.5 mm pin tips; pad centres touch the pin tips from above |
+
+The plus side of the header (local +Y) is the cable side; receivers extend towards −Y with
+their antenna ends away from the header. In the footprint 3D model, the receiver offsets are
+`(offset_x, -pad_y, lift)`: e.g. TBS Nano `(0, 8.100, 2.550)`, TBS Diversity
+`(-2.540, 11.050, 2.550)`, RP1 `(0, 5.850, 7.650)`, RP3 `(0, 10.275, 2.550)`, RP4TD
+`(0, 11.125, 7.500)` mm. The maximum height above the carrier is 10.65 mm (RP1 at its 7.65 mm
+pin-tip contact lift + 3.0 mm body).
 
 Sources: TBS Crossfire Nano / Diversity Nano quick-start guides (rev. 2021-10-14) and user
-manuals; RadioMaster RP1 V2, RP3 / RP3 V2 and RP4TD user manuals. The header and receiver
-models are **independent Fortney-authored approximations** built from standard header
-dimensions and published receiver envelope dimensions, pad layouts and public product
-photographs. They are not vendor STEP exports and are not a substitute for a physical fit
-check. See `THIRD_PARTY_NOTICES.md` for third-party product/trademark notes.
+manuals; RadioMaster RP1 V2, RP3 / RP3 V2 and RP4TD user manuals and product photographs. The
+header and receiver models are **independent Fortney-authored approximations** built from
+standard header dimensions and published receiver envelope dimensions, pad layouts and public
+product photographs. They are not vendor STEP exports and are not a substitute for a physical
+fit check. See `THIRD_PARTY_NOTICES.md` for third-party product/trademark notes.
 
 ## 3. Installing the footprint in your carrier board
 
@@ -93,54 +111,46 @@ To use it in another KiCad 8 project:
    plus every receiver you want to overlay; delete model entries for bodies you do not copy
    (or copy all six files).
 3. Place the footprint. **Top side:** pin row runs left-to-right with pin 1 (RX, square pad)
-   at the left (−X), and receivers extend up (−v). **Bottom side:** flip the footprint and
-   rotate as needed; for CM5 AIO V1 the dock is flipped and rotated 180 deg so the header
-   sits toward the wet edge (+v) with receivers extending toward the dry edge (−v).
-4. Reserve the full courtyard and route the four signals: pin 1 RX -> UART TX, pin 2 TX ->
-   UART RX, pin 3 5V, pin 4 GND.
-5. Keep vertical clearance above the header: pins reach 8.5 mm above the PCB and a female
-   jumper housing adds roughly 12 mm on top. The header is vertical, so there is no
-   horizontal plug/cable zone beyond the 4 mm handling margin.
+   at the left (−X); header at y = 0, receivers extend to −Y. **Bottom side:** flip and rotate
+   as needed; the 3D offsets transform with the footprint.
+4. Reserve the full asymmetric courtyard (x −11.79..+8.40, y −23.30..+4.0 mm) and route the
+   four signals: pin 1 RX -> UART TX, pin 2 TX -> UART RX, pin 3 5V, pin 4 GND.
+5. Keep vertical clearance above the header: pins reach 8.5 mm above the PCB, the through-hole
+   receiver overlays rest at 2.55–7.55 mm, the solid-pad overlays reach 10.65 mm, and a female
+   jumper housing adds roughly 12 mm on top. The header is vertical, so there is no horizontal
+   plug/cable zone beyond the 4 mm handling margin.
+
+When all five receiver 3D bodies are visible they are **alternatives overlaid on the same
+header**, not five receivers to populate at once. Use the browser viewer or KiCad's model
+entries to inspect one body at a time.
 
 ### Reference demo board
 
 `CRSF-ELRS-Receiver-Bay.kicad_pcb` is a 42 x 50 mm, 2-layer, unrouted reference coupon
 (`tools/generate_demo_board.py`) with `J8` on the top side at board-local (21.0, 30.0) mm and
 four M3 NPTH mounting holes at (4.5, 4.5), (37.5, 4.5), (4.5, 45.5), (37.5, 45.5). On that
-board the bay occupies u 11.75..30.25 mm, v 3.35..34.0 mm: 3.35 mm from the top board edge,
-11.75 mm from the side edges, 16.0 mm from the bottom edge and 4.65 mm from the nearest
-mounting-hole courtyard. Open the project in KiCad 8 or open
-`exports/receiver-bay-viewer.html` for the body overlay.
+board the bay occupies **u 9.21..29.40 mm, v 6.70..34.00 mm**: 6.70 mm from the top board
+edge, 2.11 mm from the nearest mounting-hole courtyard, 9.21 mm from the left edge and
+12.60 mm from the right edge. Open the project in KiCad 8 or open
+`exports/receiver-bay-viewer.html` / `docs/index.html` for the pad-aligned overlay with the
+reference-board option.
 
 Demo validation: **0 DRC violations, 0 unconnected pads, 0 footprint errors**
 (`reports/demo-drc.rpt`) and all checks in `tools/check_footprint.py` pass
 (`reports/validation.json`).
 
-## 4. Reference integration — CM5 AIO V1
+## 4. Reference integration status — CM5 AIO V1
 
-The design is integrated into
+The earlier revision of this dock was placed on
 [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1)
-as **J8** on the bottom side at (u, v) = (90.0, 48.4) mm, flipped and rotated 180 deg. The
-standalone footprint uses `${KIPRJMOD}/models/`; CM5 AIO V1 keeps a copy with paths under
-`${KIPRJMOD}/libraries/receivers/`. Carrier nets are `CRSF_TX` (J8 pin 1), `CRSF_RX` (J8
-pin 2), `5V` (pin 3) and `GND` (pin 4); ESP32-S3 GPIO16 is `CRSF_TX` and GPIO15 is
-`CRSF_RX`.
-
-| Item on CM5 AIO V1 | Result |
-|---|---|
-| Body union | u 81.0..99.0, v 22.0..46.0 mm |
-| Header pin row / body | u 86.19..93.81 (pin row at v 48.4) / u 84.92..95.08, v 47.15..49.65 mm |
-| Courtyard | u 80.75..99.25, v 21.75..51.4 mm |
-| HS1 60x60x10 heatsink | **0.68 mm** courtyard gap |
-| MH2 NPTH stack hole | 3.10 mm gap |
-| MH4 NPTH stack hole | 16.0 mm gap (bay ends at v 51.4; MH4 courtyard starts at v 67.4) |
-| U1 CM5 / U2 ESP32-S3 | 10.69 mm / 60.75 mm gap |
-| Board right edge | 0.75 mm gap |
-| Optional Adafruit BNO085 breakout (DNP THT) | **conflict** — underside pin field at u 79.68 / 97.46, v 30.15..42.85 passes through this corner; do not populate with the bay (the default top-side BNO086 is unaffected) |
-
-All five receiver bodies individually clear the heatsink, stack holes and edge on CM5 AIO
-V1; the TBS Diversity (0.93 mm to HS1) and RP4TD (1.77 mm) are the tightest. The earlier
-left-strip J8 position in CM5 AIO V1 is freed; U2 remains in the left RF strip.
+as bottom-side J8 at (90.0, 48.4) mm, flipped and rotated 180 deg. The pad-aligned revision
+is wider: TBS Diversity shifts 2.54 mm left to put CH2/CH1/5V/GND on pins 1–4, so the local
+union is x −11.54..+8.15 mm and the courtyard is 20.19 x 27.30 mm. With the old CM5 placement
+(origin u = 90), the shifted TBS Diversity body would reach u = 101.54 (1.54 mm past the
+100 mm board edge) and collide with the heatsink/edge clearance budget. **The old CM5 J8
+position and clearance numbers are therefore not valid for this revision**; CM5 AIO V1 needs
+a new bay placement or surrounding floorplan adjustment before syncing this footprint. The
+standalone demo board above is the validated placement for this revision.
 
 ## 5. Toggling header and receiver bodies in GLB
 
@@ -165,10 +175,11 @@ same nodes are prefixed with the reference:
 - `J8__rx_radiomaster_rp4td`
 
 In the standalone overlay (`models/receiver-bodies.glb`) the header pin row sits at Z = +2.4
-mm and each receiver's CRSF pad edge at Z = 0. Every per-receiver GLB
-(`models/<receiver>.glb`) contains the header node plus that receiver, so every individual
-snapshot shows the 1x4 header. `models/pin_header_1x04_2.54mm_male_vertical.glb` is the
-header alone.
+mm; every receiver is translated so its selected CRSF pad centres also sit at Z = +2.4 mm,
+with the X offsets listed in section 2 (TBS Diversity −2.54 mm; others 0) and Y (height)
+offsets of 2.55 mm (through-hole receivers resting on the header insulator) or 7.50/7.65 mm
+(solid-pad receivers resting on the pin tips). Every per-receiver GLB
+(`models/<receiver>.glb`) contains the header node plus that receiver.
 
 Self-contained viewer: open `exports/receiver-bay-viewer.html` or `docs/index.html` in any
 modern browser (no server or network required; both GLBs are embedded), or use the GitHub
@@ -179,21 +190,21 @@ included.
 ### Reference board option in the viewer
 
 The **"KiCad reference board & footprint"** checkbox (off by default) overlays
-`models/reference-board.glb` in the same docked coordinate frame:
+`models/reference-board.glb` in the same pad-aligned coordinate frame:
 
 - 42 x 50 mm demo PCB (1.6 mm thick, green solder mask) with the four M3 NPTH holes;
 - J8's four PTH lands (1.7 mm, 1.0 mm bores; pin 1 rectangular) directly under the 1x4
-  header's four pins (pin row at overlay Z = +2.4 mm, X = ?3.81 / ?1.27 / +1.27 / +3.81 mm);
-- silkscreen outline around the 10.16 x 2.5 mm header body and the pin-1 tick at ?X;
-- cyan **F.CrtYd** courtyard outline: X ?9.25 mm, Z ?24.25..+6.4 mm
-  (footprint local y ?26.65..+4.0 mm, shifted by the 2.4 mm pad-row offset).
+  header's four pins (pin row at overlay Z = +2.4 mm, X = −3.81 / −1.27 / +1.27 / +3.81 mm);
+- silkscreen outline around the 10.16 x 2.5 mm header body and the pin-1 tick at −X;
+- cyan **F.CrtYd** courtyard outline: overlay X −11.79..+8.40 mm, Z −20.90..+6.40 mm
+  (footprint local x −11.79..+8.40, y −23.30..+4.0, shifted +2.4 mm in overlay Z).
 
-When the option is enabled the camera pulls back/centres on the 42 x 50 mm board. All five
-receiver bodies still show their CRSF pad edges at Z = 0, 2.4 mm from the header pin row, so
-you can visually confirm that every receiver is docked at the same pad-side location and the
-header pins sit on the footprint's PTH pads rather than at the antenna ends. The reference
-board GLB top-level nodes are `reference_board_pcb`, `reference_board_holes`,
-`reference_footprint_pads`, `reference_footprint_courtyard`, `reference_footprint_silkscreen`.
+When the option is enabled the camera pulls back and centres on the board. Because the
+receiver overlays are stacked in the same dock, the solid-pad bodies (RP1/RP4TD) appear
+raised on the pin tips while through-hole bodies (TBS Nano/Diversity, RP3) rest on the header
+insulator with the pins showing through their pad holes. The reference-board GLB top-level
+nodes are `reference_board_pcb`, `reference_board_holes`, `reference_footprint_pads`,
+`reference_footprint_courtyard`, `reference_footprint_silkscreen`.
 
 Board GLB export workflow (KiCad drops STEP colours of generated bodies, so recolour and
 name nodes after every export):
@@ -242,17 +253,22 @@ glTF viewer; it has no external buffers or textures.
 ## 7. Adding or changing a receiver
 
 1. Add an entry to `CATALOG` and a `build_<slug>()` function in
-   `tools/generate_receivers.py`, then register it in `BUILDERS` and `MODEL_ORDER`.
+   `tools/generate_receivers.py`, then register it in `BUILDERS` and `MODEL_ORDER`. Populate
+   the pad data: `pad_xs_mm` (all pad centres along the CRSF row), `crsf_pad_indices` (which
+   four pads are RX, TX, 5V, GND), `pad_inset_mm`, `pad_holes`, `pad_hole_mm`, `dock_lift_mm`
+   and `pcb_underside_mm`.
 2. Add the slug to `NODE_SUFFIXES` in `tools/name_rx_glb_nodes.py` (as `rx_<slug>`, in the
    same order as `MODEL_ORDER`).
-3. Rerun the generator, demo board, validation, viewer and preview commands above.
-4. The footprint courtyard is computed from the largest `width`/`length` in `CATALOG`, so a
-   larger body automatically enlarges the courtyard; re-check the demo board and any carrier
-   placement.
+3. Rerun the generator, reference board, demo board, validation, viewer and preview commands
+   above.
+4. Courtyard/body extents are computed automatically from `DOCK[slug]` (pad-aligned x shift,
+   width, length and pad inset) plus the header body and 4 mm handling zone; re-check demo and
+   carrier clearances after adding a body.
 
 The 1x4 header itself is defined by `HEADER_*` constants and `build_pin_header()` in
 `tools/generate_receivers.py`; changing its pitch, pin count or height requires updating the
-pad helper loop, the catalog header block, the demo board text and this documentation.
+pad helper loop, the catalog header block, the reference-board generator, demo board text
+and this documentation.
 
 ## 8. Model construction notes
 
@@ -261,24 +277,27 @@ pad helper loop, the catalog header block, the demo board text and this document
   buttons, LEDs). Each STEP has one solid per pad/passive/IC, so the per-solid colour
   manifest stays aligned with KiCad's mesh numbering (`box_<i>_0`, `poly_<i>_0`,
   `cyl_<i>_0`).
+- CRSF pad rows: TBS Nano 4 holes and TBS Diversity 6 holes on 2.54 mm pitch (1.0 mm holes);
+  RP3 has 4 pads with 1.0 mm holes; RP1 and RP4TD have 4 solid gold pads per row (no holes),
+  modelled as receiving the pin tips from above in the dock overlay. Pad widths/depths:
+  TBS round lands r = 0.92 mm; RP3/RP1/RP4TD rectangular lands 2.00–2.05 mm wide, 1.30–1.45
+  mm deep.
 - The first-party header model has a 10.16 x 2.5 x 2.5 mm black insulator with a bevelled
   top step and white pin-1 paint mark at the −X end; four 0.64 mm square gold posts reach
   8.5 mm above the PCB (0.22 mm tapered tips) and extend 3.0 mm below it as solder tails.
-  The header's underside tails are included so the model is usable on both top and bottom
-  board placements.
 - Outlines follow public product photographs: RP1 rounded/chamfered 11 x 13 mm; RP3 13 x 22
   with clipped top corners; RP4TD 16.3 x 23.7 with clipped top corners; TBS Nano plain
   11 x 18 mm; TBS Diversity 18 x 24 with a small top-right clip. Top-side QFNs, crystals,
   U.FL connectors, buttons, LEDs and pads plus bottom-side MCUs/crystals/passives are
   simplified visual representations, not copper-accurate PCBAs.
-- Bottom-side components are included and define `z = 0`, so bodies sit on a carrier without
-  changing the envelope thickness. TBS Nano thickness is nominal because the manufacturer
-  does not publish one; TBS Diversity is modelled to its published 5.0 mm height.
-- Keep the footprint `Reference` text outside the header zone end (local y = +5.8) so it
-  does not overlap the bodies or mounting-hole references on a carrier.
+- Receiver base `z = 0` is the lowest bottom-side component. In the pad-aligned dock, hole-pad
+  receivers are lifted 2.55 mm (header insulator 2.5 mm + 0.05 mm) and solid-pad receivers
+  7.50/7.65 mm (pin top 8.5 mm minus PCB underside 1.00/0.85 mm). TBS Nano thickness is
+  nominal (manufacturer does not publish it); TBS Diversity is modelled to 5.0 mm.
+- Keep the footprint `Reference` text outside the courtyard (local y = +5.8) so it does not
+  overlap bodies or mounting-hole references on a carrier.
 - Antenna pigtails and their bend radius are not part of the body envelope; reserve height
-  above the U.FL connectors separately. The vertical male header adds its own vertical
-  mate height (a female jumper housing sits above the pins).
+  above the U.FL connectors separately.
 
 ## 9. Licensing
 

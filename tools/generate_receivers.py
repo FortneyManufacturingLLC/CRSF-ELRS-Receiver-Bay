@@ -136,7 +136,14 @@ CATALOG = {
         "published": "11 x 18 mm (thickness not published)",
         "antennas": 1,
         "connector": "solder pads only (2.54 mm front + 2.0 mm side); U.FL antenna",
-        "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
+        "pads": "front row holes (2.54 mm): CH2=RX, CH1=TX, 5V IN, GND (pins 1..4); side row: CH3, CH4, SCL, SDA",
+        "pad_xs_mm": [-3.81, -1.27, 1.27, 3.81],
+        "crsf_pad_indices": [0, 1, 2, 3],
+        "pad_inset_mm": 0.90,
+        "pad_holes": True,
+        "pad_hole_mm": 1.00,
+        "dock_lift_mm": 2.55,
+        "pcb_underside_mm": 0.90,
     },
     "tbs_crossfire_diversity_nano_rx": {
         "name": "TBS Crossfire Diversity Nano RX",
@@ -148,7 +155,14 @@ CATALOG = {
         "published": "24 x 18 x 5 mm",
         "antennas": 2,
         "connector": "solder pads only (2.54 mm front + 2.0 mm side); 2x U.FL antenna",
-        "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
+        "pads": "front row holes (2.54 mm): CH4, CH3, CH2=RX, CH1=TX, 5V IN, GND (pins 1..4 use the CH2..GND end); side row: BAT, GND, SDA, SCL, CH8..CH5",
+        "pad_xs_mm": [-6.35, -3.81, -1.27, 1.27, 3.81, 6.35],
+        "crsf_pad_indices": [2, 3, 4, 5],
+        "pad_inset_mm": 0.95,
+        "pad_holes": True,
+        "pad_hole_mm": 1.00,
+        "dock_lift_mm": 2.55,
+        "pcb_underside_mm": 1.00,
     },
     "radiomaster_rp1_v2": {
         "name": "RadioMaster RP1 V2",
@@ -159,8 +173,15 @@ CATALOG = {
         "thickness": 3.0,
         "published": "13 x 11 x 3 mm",
         "antennas": 1,
-        "connector": "4 solder pads RX TX 5V G (no fitted connector); U.FL antenna",
-        "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+        "connector": "4 solid solder pads RX TX 5V G (2.54 mm pitch, no drilled holes); U.FL antenna",
+        "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+        "pad_xs_mm": [-3.81, -1.27, 1.27, 3.81],
+        "crsf_pad_indices": [0, 1, 2, 3],
+        "pad_inset_mm": 0.65,
+        "pad_holes": False,
+        "pad_hole_mm": 0.0,
+        "dock_lift_mm": 7.65,
+        "pcb_underside_mm": 0.85,
     },
     "radiomaster_rp3_v2": {
         "name": "RadioMaster RP3 V2",
@@ -171,8 +192,15 @@ CATALOG = {
         "thickness": 4.0,
         "published": "22 x 13 x 4 mm",
         "antennas": 2,
-        "connector": "4 solder pads R T 5V G (no fitted connector); 2x U.FL antenna",
-        "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+        "connector": "4 solder pads R T 5V G with plated through-holes (2.54 mm pitch); 2x U.FL antenna",
+        "pads": "holes RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 pass through the holes)",
+        "pad_xs_mm": [-3.81, -1.27, 1.27, 3.81],
+        "crsf_pad_indices": [0, 1, 2, 3],
+        "pad_inset_mm": 0.725,
+        "pad_holes": True,
+        "pad_hole_mm": 1.0,
+        "dock_lift_mm": 2.55,
+        "pcb_underside_mm": 1.00,
     },
     "radiomaster_rp4td": {
         "name": "RadioMaster RP4TD",
@@ -183,11 +211,55 @@ CATALOG = {
         "thickness": 4.0,
         "published": "23.7 x 16.3 x 4.0 mm",
         "antennas": 2,
-        "connector": "4 solder pads RX TX 5V GND (no fitted connector); 2x U.FL antenna",
-        "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
+        "connector": "4 solid solder pads RX TX 5V GND (2.54 mm pitch, no drilled holes); 2x U.FL antenna",
+        "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 touch pad centres)",
+        "pad_xs_mm": [-3.81, -1.27, 1.27, 3.81],
+        "crsf_pad_indices": [0, 1, 2, 3],
+        "pad_inset_mm": 0.725,
+        "pad_holes": False,
+        "pad_hole_mm": 0.0,
+        "dock_lift_mm": 7.50,
+        "pcb_underside_mm": 1.00,
     },
 }
 MODEL_ORDER = list(CATALOG.keys())
+
+
+def dock_metrics(slug: str) -> dict:
+    """Pad-aligned dock transform for a receiver.
+
+    Header pins (receiver-side RX, TX, 5V, GND) sit at footprint local
+    (x, y) = (-3.81, 0), (-1.27, 0), (+1.27, 0), (+3.81, 0).  Each receiver is moved so
+    its selected CRSF pads (``crsf_pad_indices``) coincide with those pins in X/Y:
+    * selected pads with holes: header pins pass through the pad holes; the receiver
+      rests on top of the header insulator (lift = HEADER_PLASTIC_H + 0.05 mm);
+    * selected solid pads: the pad centres touch the header pin tips from above
+      (lift = HEADER_PIN_H - receiver PCB underside height).
+    Returns offsets in model/overlay terms:
+      x_shift  - added to receiver canonical X (and footprint model offset x)
+      pad_y    - canonical model Y of the selected pad-row centre
+      offset_y - footprint model offset y (= -pad_y)
+      lift      - height above the carrier PCB (footprint model offset z / overlay Y)
+      overlay_z - overlay GLB Z translation (= DOCK_GAP - offset_y)
+    """
+    cat = CATALOG[slug]
+    sel_xs = [cat["pad_xs_mm"][i] for i in cat["crsf_pad_indices"]]
+    x_shift = -sum(sel_xs) / 4.0
+    pad_y = -cat["length"] / 2.0 + cat["pad_inset_mm"]
+    lift = cat["dock_lift_mm"]
+    return {
+        "x_shift": round(x_shift, 4),
+        "pad_y": round(pad_y, 4),
+        "offset_x": round(x_shift, 4),
+        "offset_y": round(-pad_y, 4),
+        "lift": round(lift, 4),
+        "overlay_z": round(DOCK_GAP - (-pad_y), 4),
+        "selected_pad_xs_mm": sel_xs,
+        "aligned_pad_xs_mm": [round(x + x_shift, 3) for x in sel_xs],
+    }
+
+
+DOCK = {slug: dock_metrics(slug) for slug in MODEL_ORDER}
 
 
 # --------------------------------------------------------------------------- geometry builder
@@ -318,14 +390,15 @@ class RxBuilder(StepBuilder):
         self.cyl(x, y, zb - 0.045, zb, r, PAD_GOLD, sides=20)
         self.cyl(x, y, zb - 0.060, zb - 0.045, hole, DARK_HOLE, sides=16)
 
-    def edge_pad_pair(self, x, y0, y1, zt, zb, w=2.1, vias=3):
+    def edge_pad_pair(self, x, y0, y1, zt, zb, w=2.1, hole=0.0):
+        """Edge solder pad: top + bottom gold land.  ``hole`` is the plated drill
+        diameter (0 = solid pad, no hole/vias)."""
         self.box(x - w / 2, x + w / 2, y0, y1, zt, zt + 0.045, PAD_GOLD)
         self.box(x - w / 2, x + w / 2, y0, y1, zb - 0.045, zb, PAD_GOLD)
-        for i in range(vias):
-            vx = x + (i - (vias - 1) / 2.0) * 0.52
-            vy = (y0 + y1) / 2.0
-            self.cyl(vx, vy, zt + 0.045, zt + 0.062, 0.15, DARK_HOLE, sides=10)
-            self.cyl(vx, vy, zb - 0.062, zb - 0.045, 0.15, DARK_HOLE, sides=10)
+        if hole > 0:
+            yc = (y0 + y1) / 2.0
+            self.cyl(x, yc, zt + 0.045, zt + 0.062, hole / 2.0, DARK_HOLE, sides=20)
+            self.cyl(x, yc, zb - 0.062, zb - 0.045, hole / 2.0, DARK_HOLE, sides=20)
 
     def silk_box(self, x, y, w, h, z, color=WHITE):
         self.box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, z, z + 0.035, color)
@@ -362,9 +435,9 @@ def chamfered_rect(w, l, cuts):
     return out
 
 
-def standard_top_pads(b: RxBuilder, xs, zt, zb, y_edge, w=2.15, depth=1.25, vias=3):
+def standard_top_pads(b: RxBuilder, xs, zt, zb, y_edge, w=2.15, depth=1.25, hole=0.0):
     for x in xs:
-        b.edge_pad_pair(x, y_edge, y_edge + depth, zt, zb, w=w, vias=vias)
+        b.edge_pad_pair(x, y_edge, y_edge + depth, zt, zb, w=w, hole=hole)
 
 
 # --------------------------------------------------------------------------- individual receivers
@@ -404,7 +477,7 @@ def build_radiomaster_rp1() -> RxBuilder:
         (-4.2, -0.4, 90, BROWN), (4.4, 1.3, 0, BROWN), (2.6, 4.7, 90, BROWN),
     ]:
         b.passive_top(x, y, rot=rot, color=col, zt=zt, size=(0.95, 0.45, 0.40))
-    standard_top_pads(b, [-3.75, -1.25, 1.25, 3.75], zt, zb, -6.5, w=2.05, depth=1.3, vias=3)
+    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -6.5, w=2.00, depth=1.30, hole=0.0)  # solid pads, RX TX 5V G
     # small BOOT pad on the right edge
     b.box(4.55, 5.5, -4.35, -3.45, zt, zt + 0.045, PAD_GOLD)
     b.silk_box(4.0, 5.55, 0.9, 0.12, zt)
@@ -452,7 +525,7 @@ def build_radiomaster_rp3() -> RxBuilder:
         (2.7, -8.2, 0, BROWN),
     ]:
         b.passive_top(x, y, rot=rot, color=col, zt=zt, size=(0.95, 0.45, 0.40))
-    standard_top_pads(b, [-4.5, -1.5, 1.5, 4.5], zt, zb, -11.0, w=2.2, depth=1.35, vias=3)
+    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -11.0, w=2.05, depth=1.45, hole=1.0)  # hole pads, R T 5V G
     # silk corner marks
     b.silk_box(0.0, 10.55, 6.5, 0.12, zt)
     return b
@@ -507,7 +580,7 @@ def build_radiomaster_rp4td() -> RxBuilder:
         (1.8, 5.7, 90, BROWN), (-2.2, 5.8, 0, TAN),
     ]:
         b.passive_top(x, y, rot=rot, color=col, zt=zt, size=(0.95, 0.45, 0.40))
-    standard_top_pads(b, [-5.85, -1.95, 1.95, 5.85], zt, zb, -11.85, w=2.35, depth=1.45, vias=3)
+    standard_top_pads(b, [-3.81, -1.27, 1.27, 3.81], zt, zb, -11.85, w=2.05, depth=1.45, hole=0.0)  # solid pads, RX TX 5V GND
     return b
 
 
@@ -550,7 +623,7 @@ def build_tbs_crossfire_nano() -> RxBuilder:
 
     # 2.54 mm front row (GND, 5V, CH1, CH2) along the pad edge
     for x in [-3.81, -1.27, 1.27, 3.81]:
-        b.round_pad_pair(x, -L / 2 + 0.9, zt, zb, r=0.90, hole=0.42)
+        b.round_pad_pair(x, -L / 2 + 0.9, zt, zb, r=0.92, hole=0.50)  # 1.0 mm holes on 2.54 mm pitch
     # 2.0 mm side row (CH3, CH4, SCL, SDA) on the left edge
     for y in [-2.8, -0.8, 1.2, 3.2]:
         b.round_pad_pair(-W / 2 + 1.0, y, zt, zb, r=0.78, hole=0.34)
@@ -611,7 +684,7 @@ def build_tbs_crossfire_diversity_nano() -> RxBuilder:
 
     # 2.54 mm front row, six pads (CH4..CH1, 5V IN, GND) along the pad edge
     for x in [-6.35, -3.81, -1.27, 1.27, 3.81, 6.35]:
-        b.round_pad_pair(x, -L / 2 + 0.95, zt, zb, r=0.90, hole=0.42)
+        b.round_pad_pair(x, -L / 2 + 0.95, zt, zb, r=0.92, hole=0.50)  # 1.0 mm holes on 2.54 mm pitch
     # 2.0 mm side row, eight pads along the left edge
     for y in [-10.2, -8.2, -6.2, -4.2, -2.2, -0.2, 1.8, 3.8]:
         b.round_pad_pair(-W / 2 + 1.0, y, zt, zb, r=0.78, hole=0.34)
@@ -734,9 +807,13 @@ def _tessellate_builder(b: RxBuilder):
 
 
 def _receiver_glb_entry(slug: str, b: RxBuilder, align_pad_edge: bool):
-    cat = CATALOG[slug]
+    cat, dk = CATALOG[slug], DOCK[slug]
     groups = _tessellate_builder(b)
-    shift_z = (-cat["length"] / 2.0 / 1000.0) if align_pad_edge else 0.0
+    if align_pad_edge:
+        # Align selected CRSF pad centres with the header pins at Z = +DOCK_GAP.
+        translation = (dk["offset_x"] / 1000.0, dk["lift"] / 1000.0, dk["overlay_z"] / 1000.0)
+    else:
+        translation = (0.0, 0.0, 0.0)
     extras = {
         "product": cat["name"],
         "kind": "receiver",
@@ -744,14 +821,17 @@ def _receiver_glb_entry(slug: str, b: RxBuilder, align_pad_edge: bool):
         "width_mm": cat["width"],
         "thickness_mm": cat["thickness"],
         "antennas": cat["antennas"],
+        "pad_holes": cat["pad_holes"],
+        "pad_alignment": "through-hole pads: header pins pass through holes; receiver rests on header insulator" if cat["pad_holes"] else "solid pads: pad centres touch header pin tips",
+        "dock": dk,
     }
-    return slug, groups, shift_z, extras
+    return slug, groups, translation, extras
 
 
 def _header_glb_entry(header_builder: RxBuilder, align_pad_edge: bool):
     groups = _tessellate_builder(header_builder)
-    # In the docked overlay the pin row sits DOCK_GAP beyond the receiver pad edge (Z = 0).
-    shift_z = (DOCK_GAP / 1000.0) if align_pad_edge else 0.0
+    # Header pin row sits at overlay Z = +DOCK_GAP; every receiver's CRSF pads align to it.
+    translation = (0.0, 0.0, (DOCK_GAP / 1000.0) if align_pad_edge else 0.0)
     extras = {
         "product": HEADER_CATALOG["name"],
         "kind": "pin_header",
@@ -761,7 +841,7 @@ def _header_glb_entry(header_builder: RxBuilder, align_pad_edge: bool):
         "length_mm": HEADER_CATALOG["length"],
         "thickness_mm": HEADER_CATALOG["thickness"],
     }
-    return HEADER_SLUG, groups, shift_z, extras
+    return HEADER_SLUG, groups, translation, extras
 
 
 def write_receiver_glb(path, builders, header_builder, align_pad_edge=True):
@@ -804,7 +884,7 @@ def write_receiver_glb(path, builders, header_builder, align_pad_edge=True):
         entries.append(_receiver_glb_entry(slug, builders[slug], align_pad_edge))
 
     root_children = []
-    for slug, groups, shift_z, extras in entries:
+    for slug, groups, translation, extras in entries:
         child_indices = []
         for gi, (rgb, pos, nrm) in enumerate(groups):
             pv = add_view(pos.tobytes(), 34962)
@@ -828,7 +908,7 @@ def write_receiver_glb(path, builders, header_builder, align_pad_edge=True):
         g.nodes.append(Node(
             name=slug,
             children=child_indices,
-            translation=[0.0, 0.0, float(shift_z)],
+            translation=[float(v) for v in translation],
             extras=extras,
         ))
         root_children.append(len(g.nodes) - 1)
@@ -900,13 +980,34 @@ def _pad_pth(num, x, y, size, drill, shape, key):
     )
 
 
+def footprint_extents() -> dict:
+    """Union extents (footprint local mm) of the aligned dock + courtyard."""
+    xs_min, xs_max, ys_min = [], [], []
+    for slug in MODEL_ORDER:
+        cat, dk = CATALOG[slug], DOCK[slug]
+        xs_min.append(dk["x_shift"] - cat["width"] / 2.0)
+        xs_max.append(dk["x_shift"] + cat["width"] / 2.0)
+        ys_min.append(-(cat["length"] - cat["pad_inset_mm"]))  # antenna end local y
+    bx0, bx1 = min(xs_min), max(xs_max)
+    by1 = max(cat["pad_inset_mm"] for cat in CATALOG.values())  # receiver pad edge (local +y)
+    by0 = min(ys_min)
+    # include the header body (y +-1.25, x +-5.08) and handling zone up to +HEADER_ZONE
+    hx, hy = HEADER_BODY_X / 2.0, HEADER_BODY_Y / 2.0
+    ux0, ux1 = min(bx0, -hx), max(bx1, hx)
+    uy0, uy1 = min(by0, -hy), max(by1, hy)
+    return {
+        "body_x0": ux0, "body_x1": ux1, "body_y0": uy0, "body_y1": uy1,
+        "x0": ux0 - COURTYARD_MARGIN, "x1": ux1 + COURTYARD_MARGIN,
+        "y0": uy0 - COURTYARD_MARGIN, "y1": HEADER_ZONE,
+        "height": uy1 - uy0,
+        "width": ux1 - ux0,
+    }
+
+
 def make_footprint_text() -> str:
-    half_w = max(CATALOG[s]["width"] for s in MODEL_ORDER) / 2.0
-    max_len = max(CATALOG[s]["length"] for s in MODEL_ORDER)
-    rx_top = -(DOCK_GAP + max_len)  # local Y of the antenna ends
-    cy = half_w + COURTYARD_MARGIN
-    y_min = rx_top - COURTYARD_MARGIN
-    y_max = HEADER_ZONE
+    ext = footprint_extents()
+    x0, x1, y0, y1 = ext["x0"], ext["x1"], ext["y0"], ext["y1"]
+    bx0, bx1, by0, by1 = ext["body_x0"], ext["body_x1"], ext["body_y0"], ext["body_y1"]
     hx, hy = HEADER_BODY_X / 2.0, HEADER_BODY_Y / 2.0
     lines = [
         f'(footprint "{FOOTPRINT_NAME}"',
@@ -914,54 +1015,60 @@ def make_footprint_text() -> str:
         '\t(generator "pcbnew")',
         '\t(generator_version "8.0")',
         '\t(layer "F.Cu")',
-        '\t(descr "CRSF/ELRS receiver bay: straight through-hole 1x4 2.54 mm pitch male pin header (1 RX, 2 TX, 3 5V, 4 GND) + 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. The header and five receiver bodies are independent 3D model entries on a common dock (courtyard = union envelope + 4 mm header handling margin).")',
-        '\t(tags "CRSF ELRS Crossfire receiver pin header 2.54mm 1x4 RP1 RP3 RP4TD dock")',
-        _prop("Reference", "REF**", 0, 5.8, "F.SilkS"),
-        _prop("Value", FOOTPRINT_NAME, 0, 7.0, "F.Fab"),
+        '\t(descr "CRSF/ELRS receiver bay: straight through-hole 1x4 2.54 mm pitch male pin header (pin1 RX, pin2 TX, pin3 5V, pin4 GND) + pad-aligned 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. Header pins align with each receiver CRSF pads (through-hole pads on TBS Nano/Diversity and RP3; solid pads touching pin tips on RP1/RP4TD); TBS Diversity body is shifted left 2.54 mm so pins 1..4 meet CH2/CH1/5V/GND.")',
+        '\t(tags "CRSF ELRS Crossfire receiver pin header 2.54mm 1x4 RP1 RP3 RP4TD dock pad-aligned")',
+        _prop("Reference", "REF**", 0, y1 + 1.8, "F.SilkS"),
+        _prop("Value", FOOTPRINT_NAME, 0, y1 + 3.0, "F.Fab"),
         _prop("Footprint", "", 0, 0, "F.Fab", hide=True, size=1.27),
         _prop("Datasheet", "", 0, 0, "F.Fab", hide=True, size=1.27),
-        _prop("Description", "CRSF/ELRS receiver dock: 1x4 2.54 mm male header (1 RX, 2 TX, 3 5V, 4 GND) + receiver clearance overlay", 0, 0, "F.Fab", hide=True, size=1.27),
+        _prop("Description", "CRSF/ELRS receiver dock: 1x4 2.54 mm male header + pad-aligned receiver overlay (pins 1 RX, 2 TX, 3 5V, 4 GND)", 0, 0, "F.Fab", hide=True, size=1.27),
         '\t(attr through_hole)',
-        # ---- silkscreen: header body outline outside pad mask, pin-1 mark, labels ----
+        # ---- silkscreen: header body outline outside pad mask, pin-1 mark, pin labels ----
         _fp_rect(-5.45, -1.65, 5.45, 1.65, "F.SilkS", 0.12, "skhdr"),
         _fl(-5.25, -1.95, -4.60, -1.95, "F.SilkS", 0.18, "sk_p1a"),
         _fl(-5.25, -1.95, -5.25, -1.55, "F.SilkS", 0.18, "sk_p1b"),
-        # dock corner brackets around the receiver zone (outside body pads)
-        _fl(-cy + 0.3, y_min + 0.05, -cy + 0.3, y_min + 2.2, "F.SilkS", 0.12, "sk7"),
-        _fl(-cy + 0.3, y_min + 0.05, -cy + 2.2, y_min + 0.05, "F.SilkS", 0.12, "sk8"),
-        _fl(cy - 0.3, y_min + 0.05, cy - 0.3, y_min + 2.2, "F.SilkS", 0.12, "sk9"),
-        _fl(cy - 0.3, y_min + 0.05, cy - 2.2, y_min + 0.05, "F.SilkS", 0.12, "sk10"),
-        _fl(-cy + 0.3, -2.05, -cy + 0.3, -0.35, "F.SilkS", 0.12, "sk11"),
-        _fl(cy - 0.3, -2.05, cy - 0.3, -0.35, "F.SilkS", 0.12, "sk12"),
+        # receiver-zone corner brackets
+        _fl(x0 + 0.30, y0 + 0.05, x0 + 0.30, y0 + 2.2, "F.SilkS", 0.12, "sk7"),
+        _fl(x0 + 0.30, y0 + 0.05, x0 + 2.2, y0 + 0.05, "F.SilkS", 0.12, "sk8"),
+        _fl(x1 - 0.30, y0 + 0.05, x1 - 0.30, y0 + 2.2, "F.SilkS", 0.12, "sk9"),
+        _fl(x1 - 0.30, y0 + 0.05, x1 - 2.2, y0 + 0.05, "F.SilkS", 0.12, "sk10"),
+        _fl(x0 + 0.30, -1.75, x0 + 0.30, -0.25, "F.SilkS", 0.12, "sk11"),
+        _fl(x1 - 0.30, -1.75, x1 - 0.30, -0.25, "F.SilkS", 0.12, "sk12"),
         _fp_text("RX", HEADER_XS[0], 2.25, "F.SilkS", 0.80, 0.12, "lbl_rx"),
         _fp_text("TX", HEADER_XS[1], 2.25, "F.SilkS", 0.80, 0.12, "lbl_tx"),
         _fp_text("5V", HEADER_XS[2], 2.25, "F.SilkS", 0.80, 0.12, "lbl_5v"),
         _fp_text("GND", HEADER_XS[3], 2.25, "F.SilkS", 0.80, 0.12, "lbl_gnd"),
-        _fp_text("CRSF/ELRS RX", 0, 3.35, "F.SilkS", 0.80, 0.12, "txt1"),
-        _fp_text("18 x 24 mm MAX", 0, -cy + 1.1, "F.Fab", 0.6, 0.09, "txt3"),
-        # ---- fabrication layer ----
+        _fp_text("CRSF/ELRS RX  PIN1", 0, 3.35, "F.SilkS", 0.80, 0.12, "txt1"),
+        _fp_text("18 x 24 mm MAX", bx0 + 3.6, by0 + 1.1, "F.Fab", 0.6, 0.09, "txt3"),
+        # ---- fabrication layer: header + per-receiver docked footprint outlines ----
         _fp_rect(-hx, -hy, hx, hy, "F.Fab", 0.10, "fabconn"),
-        _fp_rect(-half_w, rx_top, half_w, -DOCK_GAP, "F.Fab", 0.10, "fabrx"),
-        _fp_rect(-9.0, -(DOCK_GAP + 24.0), 9.0, -DOCK_GAP, "F.Fab", 0.05, "fabouter"),
-        # pin-1 chamfer mark on F.Fab
+        _fp_rect(bx0, by0, bx1, by1, "F.Fab", 0.10, "fabouter"),
         _fl(-HEADER_XS[0] - 0.85, 0.85, -HEADER_XS[0] - 0.85, -0.85, "F.Fab", 0.1, "fabp1"),
         # ---- courtyard ----
-        _fp_rect(-cy, y_min, cy, y_max, "F.CrtYd", 0.05, "crt"),
+        _fp_rect(x0, y0, x1, y1, "F.CrtYd", 0.05, "crt"),
     ]
+    for slug in MODEL_ORDER:
+        cat, dk = CATALOG[slug], DOCK[slug]
+        rx0, rx1 = dk["x_shift"] - cat["width"] / 2.0, dk["x_shift"] + cat["width"] / 2.0
+        ry0, ry1 = -(cat["length"] - cat["pad_inset_mm"]), cat["pad_inset_mm"]
+        lines.append(_fp_rect(rx0, ry0, rx1, ry1, "F.Fab", 0.05, f"fabrx_{slug}"))
+        # pad-centre reference line on F.Fab (header pin row, +y = 0)
+        lines.append(_fl(rx0, 0.0, rx1, 0.0, "F.Fab", 0.05, f"fabline_{slug}"))
     # 1x4 2.54 mm straight male header, through-hole: pin 1 square pad, 2-4 oval.
     for i, x in enumerate(HEADER_XS):
         lines.append(_pad_pth(str(i + 1), x, 0.0, HEADER_PAD, HEADER_DRILL,
                               "rect" if i == 0 else "oval", f"p{i + 1}"))
-    # 3D models: header first, then receivers in MODEL_ORDER on the common dock.
+    # 3D models: header first, then pad-aligned receivers.
     lines.append(
         f'\t(model "{HEADER_MODEL}"\n\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))\n\t)'
     )
     for slug in MODEL_ORDER:
-        cat = CATALOG[slug]
-        off_y = DOCK_GAP + cat["length"] / 2.0
+        dk = DOCK[slug]
+        ox = 0.0 if abs(dk["offset_x"]) < 0.0005 else dk["offset_x"]
         lines.append(
             f'\t(model "${{KIPRJMOD}}/models/{slug}.step"\n'
-            f'\t\t(offset (xyz 0 {off_y:.3f} 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))\n\t)'
+            f'\t\t(offset (xyz {ox:.3f} {dk["offset_y"]:.3f} {dk["lift"]:.3f})) '
+            f'(scale (xyz 1 1 1)) (rotate (xyz 0 0 0))\n\t)'
         )
     lines.append(")\n")
     return "\n".join(lines)
@@ -995,6 +1102,8 @@ def main():
         }
 
     builders = {}
+    ext = footprint_extents()
+    max_height = max(max(DOCK[s]["lift"] + CATALOG[s]["thickness"] for s in MODEL_ORDER), HEADER_PIN_H)
     catalog_out = {
         "generated_by": "tools/generate_receivers.py",
         "copyright": "Copyright (c) 2026 Fortney Manufacturing LLC",
@@ -1004,22 +1113,26 @@ def main():
             "dock_pinout": {"1": "RX (receiver input -> carrier UART TX / CRSF_TX)",
                             "2": "TX (receiver output -> carrier UART RX / CRSF_RX)",
                             "3": "5V", "4": "GND"},
+            "pad_alignment_rule": "Each receiver is translated so its selected CRSF pads coincide with header pins 1..4 in X and Y. Through-hole pads (TBS Nano, TBS Diversity, RadioMaster RP3 V2) receive the pins and the receiver rests on the header insulator; solid pads (RadioMaster RP1 V2, RP4TD) touch the header pin tips from above.",
             "pin1_x_mm": HEADER_XS[0],
             "header_pin_xs_mm": HEADER_XS,
             "header_pin_y_mm": 0.0,
-            "dock_gap_mm": DOCK_GAP,
+            "overlay_header_row_z_mm": DOCK_GAP,
             "header_zone_mm": HEADER_ZONE,
+            "header_plastic_h_mm": HEADER_PLASTIC_H,
+            "header_pin_h_mm": HEADER_PIN_H,
+            "header_pin_tail_mm": HEADER_PIN_TAIL,
             "courtyard_margin_mm": COURTYARD_MARGIN,
             "receiver_union_xy_mm": [
                 max(CATALOG[s]["width"] for s in MODEL_ORDER),
                 max(CATALOG[s]["length"] for s in MODEL_ORDER),
             ],
-            "courtyard_local_mm": [
-                -max(CATALOG[s]["width"] for s in MODEL_ORDER) / 2.0 - COURTYARD_MARGIN,
-                -(DOCK_GAP + max(CATALOG[s]["length"] for s in MODEL_ORDER)) - COURTYARD_MARGIN,
-                max(CATALOG[s]["width"] for s in MODEL_ORDER) / 2.0 + COURTYARD_MARGIN,
-                HEADER_ZONE,
-            ],
+            "body_union_local_mm": [round(ext["body_x0"], 3), round(ext["body_y0"], 3),
+                                    round(ext["body_x1"], 3), round(ext["body_y1"], 3)],
+            "courtyard_local_mm": [round(ext["x0"], 3), round(ext["y0"], 3),
+                                   round(ext["x1"], 3), round(ext["y1"], 3)],
+            "courtyard_xy_mm": [round(ext["x1"] - ext["x0"], 3), round(ext["y1"] - ext["y0"], 3)],
+            "max_height_above_carrier_mm": round(max_height, 3),
         },
         "header": {},
         "receivers": {},
@@ -1050,12 +1163,15 @@ def main():
               f"y {mins[1]:.2f}..{maxs[1]:.2f} z {mins[2]:.2f}..{maxs[2]:.2f}", flush=True)
         b.save(os.path.join(RX_DIR, slug + ".step"))
         builders[slug] = b
+        dk = DOCK[slug]
         rec = dict(cat)
         rec.update({
             "step": f"models/{slug}.step",
             "glb": f"models/{slug}.glb",
             "bbox_mm": bbox_json(mins, maxs),
-            "dock_model_offset_mm": {"x": 0.0, "y": round(DOCK_GAP + cat["length"] / 2.0, 3), "z": 0.0},
+            "dock_model_offset_mm": {"x": dk["offset_x"], "y": dk["offset_y"], "z": dk["lift"]},
+            "dock": dk,
+            "overlay_translation_mm": {"x": dk["offset_x"], "y": dk["lift"], "z": dk["overlay_z"]},
             "solids": len(b.items),
         })
         catalog_out["receivers"][slug] = rec

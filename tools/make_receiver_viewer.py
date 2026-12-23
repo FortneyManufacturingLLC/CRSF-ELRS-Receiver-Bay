@@ -66,7 +66,7 @@ HTML = r"""<!doctype html>
 <div id="app">
   <aside id="side">
     <h1>CRSF / ELRS receiver bay</h1>
-    <p class="lead">The 1x4 2.54 mm male header and five receiver bodies are docked on a common line. Toggle any body to inspect it; the header stays visible in every snapshot.</p>
+    <p class="lead">The 1x4 2.54 mm male header and five receiver bodies are docked with the receiver CRSF pads aligned to pins 1..4 (RX, TX, 5V, GND). Hole pads take the pins; solid pads touch the pin tips. Toggle any body to inspect it.</p>
     <div class="toolbar"><button id="all">Show all</button><button id="none">Hide all</button><button id="reset">Reset view</button></div>
     <div class="section">Reference board (optional)</div>
     <div class="rx ref">
