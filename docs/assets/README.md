@@ -15,5 +15,6 @@ Identity palette: **Navy `#19457D` (RGB 25, 69, 125)** and **Cool Silver `#BCC4C
 
 These files are brand assets of Fortney Manufacturing LLC and are **all rights reserved**; they
 are not licensed under the repository's CERN-OHL-S-2.0, GPL-3.0-only or CC-BY-SA-4.0 grants.
-See [`TRADEMARKS.md`](../../TRADEMARKS.md). The white wordmark is embedded in the generated
-viewer, and the figure renderer uses the white PNG for its masthead.
+See [`TRADEMARKS.md`](../../TRADEMARKS.md). The README uses these local copies and the figure
+renderer uses the white PNG for its masthead; the generated viewer embeds the same white
+wordmark from the central `FortneyManufacturingLLC/hardware-viewer` brand folder.
