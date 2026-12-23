@@ -5,13 +5,13 @@
   "courtyard_local_mm": [
     -11.79,
     -24.27,
-    7.13,
+    8.4,
     4.0
   ],
   "body_union_local_mm": [
     -11.54,
     -24.02,
-    6.88,
+    8.15,
     1.25
   ],
   "signal_pads_local_mm": {
@@ -82,13 +82,13 @@
       ],
       "pad_holes": false,
       "mapped_pin_xs": [
-        -5.08,
-        -2.54,
-        0.0,
-        2.54
+        -3.81,
+        -1.27,
+        1.27,
+        3.81
       ],
       "lift_mm": 1.65,
-      "offset_x_mm": -1.27,
+      "offset_x_mm": -0.0,
       "offset_y_mm": 6.82,
       "away_from_header_mm": 0.97,
       "overlay_z_mm": -4.42
@@ -122,13 +122,13 @@
       ],
       "pad_holes": false,
       "mapped_pin_xs": [
-        -5.08,
-        -2.54,
-        0.0,
-        2.54
+        -3.81,
+        -1.27,
+        1.27,
+        3.81
       ],
       "lift_mm": 1.5,
-      "offset_x_mm": -1.27,
+      "offset_x_mm": -0.0,
       "offset_y_mm": 12.17,
       "away_from_header_mm": 1.045,
       "overlay_z_mm": -9.77
@@ -158,7 +158,7 @@
     "bay_courtyard_uv_mm": [
       9.21,
       5.73,
-      28.13,
+      29.4,
       34.0
     ],
     "board_edge_gap_mm": 5.73,

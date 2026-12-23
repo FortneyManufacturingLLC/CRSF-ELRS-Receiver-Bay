@@ -10,7 +10,7 @@
       "3": "5V",
       "4": "GND"
     },
-    "pad_alignment_rule": "Every receiver PCB underside rests on the black header insulator (lift = 2.5 mm - PCB underside). Through-hole rows (TBS Nano, TBS Diversity, RP3 V2) are shifted so selected CRSF pads sit on header pins 1..4 and the pins pass through the holes. Solid pad rows (RP1 V2, RP4TD) have no holes: they are shifted sideways by an extra -1.27 mm (half pitch, pins in the gaps beside pads) and shifted away from the header by inset + pin/2 (0.97 / 1.045 mm) so the board/pad front edge only touches the pin faces and no pin passes through the PCB.",
+    "pad_alignment_rule": "Every receiver PCB underside rests on the black header insulator (lift = 2.5 mm - PCB underside). Selected CRSF pads line up one-for-one with header pins 1..4 in X. Through-hole rows (TBS Nano, TBS Diversity, RP3 V2) sit on the pins so the pins pass through the holes. No-through-hole edge-pad rows (RP1 V2, RP4TD) have no holes: they are shifted away from the header by inset + pin/2 (0.97 / 1.045 mm) so each pad front edge touches the pin face at local y = -0.32 mm and the pin sits directly in front of the pad centre; no pin passes through the PCB.",
     "pin1_x_mm": -3.81,
     "header_pin_xs_mm": [
       -3.81,
@@ -32,17 +32,17 @@
     "body_union_local_mm": [
       -11.54,
       -24.02,
-      6.88,
+      8.15,
       1.25
     ],
     "courtyard_local_mm": [
       -11.79,
       -24.27,
-      7.13,
+      8.4,
       4.0
     ],
     "courtyard_xy_mm": [
-      18.92,
+      20.19,
       28.27
     ],
     "max_height_above_carrier_mm": 8.5
@@ -279,8 +279,8 @@
       "thickness": 3.0,
       "published": "13 x 11 x 3 mm",
       "antennas": 1,
-      "connector": "4 solid solder pads RX TX 5V G (2.54 mm pitch, no drilled holes); U.FL antenna",
-      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch; body shifted -1.27 mm so pins 1..4 sit in the gaps beside their pads",
+      "connector": "4 solid/castellated edge pads RX TX 5V G (2.54 mm pitch, no through-holes); U.FL antenna",
+      "pads": "solid edge pads RX, TX, 5V, GND at 2.54 mm pitch (no through-holes); body shifted 0.97 mm away from the header so each pad front edge touches its pin face and pins 1..4 sit directly in front of the pad centres",
       "pad_xs_mm": [
         -3.81,
         -1.27,
@@ -315,15 +315,15 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": -1.27,
+        "x": -0.0,
         "y": 6.82,
         "z": 1.65
       },
       "dock": {
-        "x_shift": -1.27,
+        "x_shift": -0.0,
         "pad_y": -5.85,
         "away_from_header_mm": 0.97,
-        "offset_x": -1.27,
+        "offset_x": -0.0,
         "offset_y": 6.82,
         "lift": 1.65,
         "overlay_z": -4.42,
@@ -333,13 +333,13 @@
           1.27,
           3.81
         ],
-        "pad_alignment": "pins_beside_pads_touching_edge",
-        "pin_offset_from_pad_mm": 1.27,
+        "pad_alignment": "pad_front_edge_touching_pin_faces",
+        "pin_offset_from_pad_mm": 0.0,
         "aligned_pad_xs_mm": [
-          -5.08,
-          -2.54,
-          0.0,
-          2.54
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
         ],
         "header_pin_xs_mm": [
           -3.81,
@@ -353,7 +353,7 @@
         "overlay_pad_center_z_mm": 1.43
       },
       "overlay_translation_mm": {
-        "x": -1.27,
+        "x": -0.0,
         "y": 1.65,
         "z": -4.42
       },
@@ -457,8 +457,8 @@
       "thickness": 4.0,
       "published": "23.7 x 16.3 x 4.0 mm",
       "antennas": 2,
-      "connector": "4 solid solder pads RX TX 5V GND (2.54 mm pitch, no drilled holes); 2x U.FL antenna",
-      "pads": "solid pads RX, TX, 5V, GND at 2.54 mm pitch; body shifted -1.27 mm so pins 1..4 sit in the gaps beside their pads",
+      "connector": "4 solid/castellated edge pads RX TX 5V GND (2.54 mm pitch, no through-holes); 2x U.FL antenna",
+      "pads": "solid edge pads RX, TX, 5V, GND at 2.54 mm pitch (no through-holes); body shifted 1.045 mm away from the header so each pad front edge touches its pin face and pins 1..4 sit directly in front of the pad centres",
       "pad_xs_mm": [
         -3.81,
         -1.27,
@@ -493,15 +493,15 @@
         ]
       },
       "dock_model_offset_mm": {
-        "x": -1.27,
+        "x": -0.0,
         "y": 12.17,
         "z": 1.5
       },
       "dock": {
-        "x_shift": -1.27,
+        "x_shift": -0.0,
         "pad_y": -11.125,
         "away_from_header_mm": 1.045,
-        "offset_x": -1.27,
+        "offset_x": -0.0,
         "offset_y": 12.17,
         "lift": 1.5,
         "overlay_z": -9.77,
@@ -511,13 +511,13 @@
           1.27,
           3.81
         ],
-        "pad_alignment": "pins_beside_pads_touching_edge",
-        "pin_offset_from_pad_mm": 1.27,
+        "pad_alignment": "pad_front_edge_touching_pin_faces",
+        "pin_offset_from_pad_mm": 0.0,
         "aligned_pad_xs_mm": [
-          -5.08,
-          -2.54,
-          0.0,
-          2.54
+          -3.81,
+          -1.27,
+          1.27,
+          3.81
         ],
         "header_pin_xs_mm": [
           -3.81,
@@ -531,7 +531,7 @@
         "overlay_pad_center_z_mm": 1.355
       },
       "overlay_translation_mm": {
-        "x": -1.27,
+        "x": -0.0,
         "y": 1.5,
         "z": -9.77
       },

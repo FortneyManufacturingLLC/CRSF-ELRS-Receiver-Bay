@@ -66,7 +66,7 @@ HTML = r"""<!doctype html>
 <div id="app">
   <aside id="side">
     <h1>CRSF / ELRS receiver bay</h1>
-    <p class="lead">All five receiver PCBs rest on the black spacer of the 1x4 2.54 mm male header. Hole-pad bodies sit on pins 1..4 (RX, TX, 5V, GND) with the pins passing through their holes. Solid-pad bodies (RP1, RP4TD) have no holes, so they shift 1.27 mm sideways and 0.97/1.045 mm away from the header: the pins sit in the gaps beside the pads and only touch the board front edge. Toggle any body to inspect it.</p>
+    <p class="lead">All five receiver PCBs rest on the black spacer of the 1x4 2.54 mm male header. Hole-pad bodies sit on pins 1..4 (RX, TX, 5V, GND) with the pins passing through their holes. Solid-pad bodies (RP1, RP4TD) have no holes, so they shift 0.97/1.045 mm away from the header: each pad centre lines up in front of its pin and the pad front edge touches the pin face. Toggle any body to inspect it.</p>
     <div class="toolbar"><button id="all">Show all</button><button id="none">Hide all</button><button id="reset">Reset view</button></div>
     <div class="section">Reference board (optional)</div>
     <div class="rx ref">
