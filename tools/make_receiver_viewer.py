@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Fortney Manufacturing LLC
-"""Build a self-contained WebGL viewer for the receiver-bay GLB.
+"""Build the self-contained WebGL viewer for the receiver-bay GLB.
 
 The generated HTML embeds ``models/receiver-bodies.glb`` and ``models/reference-board.glb``
 as base64 and needs no network access or external library.  The header and each receiver
 body are named top-level nodes; checkboxes hide/show them so the docked bodies can be
-inspected one at a time (or all together for the union envelope check).  A separate
-"KiCad reference board" toggle overlays the 42 x 50 mm demo PCB, J8 PTH pads, header
-silkscreen and courtyard outline so the dock location can be verified visually.
+inspected one at a time (or all together for the union envelope check).  Each receiver also
+has a Solo button, and camera preset buttons jump between a three-quarter, top, pin-edge and
+side view.  A separate "KiCad reference board" toggle overlays the 42 x 50 mm demo PCB, J8
+PTH pads, header silkscreen and courtyard outline so the dock location can be verified
+visually.
 
 Usage::
 
@@ -23,6 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GLB = os.path.join(ROOT, "models", "receiver-bodies.glb")
 REF_GLB = os.path.join(ROOT, "models", "reference-board.glb")
 CATALOG = os.path.join(ROOT, "models", "receiver_catalog.json")
+WORDMARK = os.path.join(ROOT, "docs", "assets", "fortneymfg-wordmark-white.svg")
+FAVICON = os.path.join(ROOT, "docs", "assets", "fortneymfg-favicon.svg")
 OUT = os.path.join(ROOT, "exports", "receiver-bay-viewer.html")
 DOCS_INDEX = os.path.join(ROOT, "docs", "index.html")
 
@@ -32,52 +36,160 @@ HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CRSF / ELRS receiver bay - body overlay</title>
+<meta name="theme-color" content="#19457D">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,__FAVICON__">
+<title>CRSF / ELRS Receiver Bay | FortneyMFG</title>
 <style>
-  :root { color-scheme: light; }
+  :root {
+    color-scheme: light;
+    --navy: #19457D;
+    --navy-dark: #123461;
+    --silver: #BCC4CC;
+    --silver-2: #DDE3E9;
+    --paper: #FFFFFF;
+    --off: #F4F6F8;
+    --ink: #1B2735;
+    --muted: #5B6A7A;
+    --line: #D3DAE2;
+    --line-strong: #BCC4CC;
+    --display: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+    --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, sans-serif; background: #eef0f3; color: #1c2230; }
-  #app { display: flex; height: 100%; }
-  #side { width: 320px; flex: 0 0 320px; padding: 20px 18px; overflow: auto; background: #fbfcfd; border-right: 1px solid #d8dde5; }
-  #stage { position: relative; flex: 1 1 auto; min-width: 0; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  html, body { margin: 0; height: 100%; font-family: var(--body); background: var(--off); color: var(--ink); }
+  #app { display: flex; height: 100%; min-height: 0; }
+  #side { width: 372px; flex: 0 0 372px; display: flex; flex-direction: column; min-height: 0; background: var(--paper); border-right: 1px solid var(--line); }
+  .masthead { flex: 0 0 auto; padding: 17px 20px 13px; background: var(--navy); color: #fff; border-bottom: 4px solid var(--silver); }
+  .wordmark { display: block; width: 188px; height: auto; }
+  .masthead-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 11px; padding-top: 8px; border-top: 1px solid rgba(188, 196, 204, .38); font-family: var(--display); font-size: 8.5px; font-weight: 600; letter-spacing: .13em; color: var(--silver); text-transform: uppercase; }
+  .side-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 20px 20px 24px; }
+  .side-body::-webkit-scrollbar { width: 8px; }
+  .side-body::-webkit-scrollbar-thumb { background: var(--silver); border-radius: 0; }
+  .kicker { margin: 0 0 3px; font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--navy); }
+  h1 { margin: 0 0 8px; font-family: var(--display); font-size: 30px; line-height: 1.02; letter-spacing: -.01em; font-weight: 700; color: var(--ink); }
+  h1 span { color: var(--navy); }
+  p.lead { margin: 0 0 14px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  p.lead strong { color: var(--ink); font-weight: 650; }
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 2px; background: var(--off); }
+  .spec-grid > div { padding: 8px 9px 7px; border-right: 1px solid var(--line); min-width: 0; }
+  .spec-grid > div:last-child { border-right: 0; }
+  .spec-k { display: block; font-family: var(--display); font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .spec-v { display: block; margin-top: 3px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; line-height: 1.3; color: var(--navy); }
+  .toolbar { display: flex; gap: 6px; margin: 0 0 18px; }
+  .btn { flex: 1; border: 1px solid var(--silver); border-radius: 2px; background: #fff; color: var(--navy); padding: 8px 6px; font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; transition: background .12s, border-color .12s; }
+  .btn:hover { background: #EEF2F6; border-color: var(--navy); }
+  .btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .btn.primary:hover { background: var(--navy-dark); }
+  .btn:active { transform: translateY(1px); }
+  .section { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line); font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: var(--navy); }
+  .section .count { font-family: var(--mono); font-size: 9.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+  .rx { position: relative; display: flex; gap: 9px; align-items: flex-start; padding: 9px 9px 9px 10px; margin-bottom: 6px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 2px; background: #fff; transition: background .12s, border-color .12s; }
+  .rx:hover { border-color: var(--silver); }
+  .rx.off { opacity: .6; background: #F8FAFB; }
+  .rx.on { border-left-color: var(--navy); }
+  .rx.ref { background: var(--off); border-color: var(--line); margin-bottom: 14px; }
+  .rx.ref.on { background: #EDF2F7; border-left-color: var(--navy); }
+  .rx input[type=checkbox] { flex: 0 0 auto; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--navy); cursor: pointer; }
+  .rx input[type=checkbox]:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .rx label { flex: 1; min-width: 0; padding-right: 42px; cursor: pointer; }
+  .rx.ref label { padding-right: 0; }
+  .name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12.5px; font-weight: 650; line-height: 1.3; color: var(--ink); }
+  .tag { font-family: var(--display); font-size: 8px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; padding: 1px 5px; border: 1px solid var(--silver); border-radius: 2px; color: var(--navy); background: var(--silver-2); }
+  .tag.navy { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .tag.silver { background: var(--silver-2); border-color: var(--silver); color: var(--navy); }
+  .meta { margin-top: 2px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .dockline { margin-top: 3px; font-size: 10.5px; line-height: 1.45; color: var(--navy); }
+  .rx .slug { margin-top: 3px; font-family: var(--mono); font-size: 9.5px; color: #7B8897; word-break: break-all; }
+  .solo { position: absolute; top: 8px; right: 8px; border: 1px solid var(--silver); border-radius: 2px; background: #fff; color: var(--navy); padding: 3px 6px; font-family: var(--display); font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background .12s, border-color .12s; }
+  .solo:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .solo:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .note { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.5; color: #7B8897; }
+  .note code { font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+  #stage {
+    position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; background-color: #EEF2F6;
+    background-image:
+      linear-gradient(rgba(25, 69, 125, .055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(25, 69, 125, .055) 1px, transparent 1px),
+      linear-gradient(180deg, #FAFBFC 0%, #E5EAF0 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+  }
+  canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   canvas.dragging { cursor: grabbing; }
-  h1 { font-size: 18px; line-height: 1.25; margin: 0 0 6px; }
-  p.lead { margin: 0 0 16px; font-size: 12.5px; line-height: 1.45; color: #5b6575; }
-  .toolbar { display: flex; gap: 8px; margin: 0 0 14px; }
-  button { border: 1px solid #c8d0db; background: #fff; color: #243047; border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
-  button:hover { background: #f0f4f9; }
-  .rx { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; margin-bottom: 8px; border: 1px solid #dce2ea; border-radius: 9px; background: #fff; }
-  .rx input { margin-top: 3px; accent-color: #1b6fd6; width: 16px; height: 16px; }
-  .rx label { flex: 1; cursor: pointer; }
-  .rx .name { font-size: 13px; font-weight: 600; line-height: 1.25; }
-  .rx .meta { font-size: 11.5px; line-height: 1.45; color: #667085; margin-top: 2px; }
-  .rx .slug { font-family: Consolas, ui-monospace, monospace; font-size: 10.5px; color: #8a94a3; margin-top: 2px; word-break: break-all; }
-  .rx.ref { background: #f1f8fb; border-color: #b9dce8; margin-bottom: 14px; }
-  .rx.ref input { accent-color: #0b8eaf; }
-  .section { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7a8798; margin: 4px 0 8px; }
-  .note { font-size: 11.5px; color: #667085; line-height: 1.5; margin-top: 16px; padding-top: 12px; border-top: 1px solid #dce2ea; }
-  #hud { position: absolute; left: 16px; bottom: 14px; font-size: 12px; color: #4d5868; background: rgba(255,255,255,.82); padding: 6px 10px; border-radius: 7px; pointer-events: none; }
-  #err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; color: #a32929; font-size: 14px; }
-  @media (max-width: 760px) { #app { flex-direction: column-reverse; } #side { width: auto; flex: 0 0 auto; max-height: 48%; border-right: 0; border-top: 1px solid #d8dde5; } }
+  .stage-ui { position: absolute; z-index: 3; pointer-events: none; }
+  .stage-ui > * { pointer-events: auto; }
+  .top-left { top: 16px; left: 16px; display: flex; align-items: center; }
+  .glass { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 2px; background: rgba(255, 255, 255, .92); color: var(--navy); font-family: var(--display); font-size: 9px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .glass .dot { display: inline-block; width: 6px; height: 6px; background: var(--navy); }
+  .viewbar { top: 16px; right: 16px; display: flex; align-items: center; gap: 2px; padding: 2px; background: rgba(255, 255, 255, .93); border: 1px solid var(--line-strong); border-radius: 2px; }
+  .viewbar .label { padding: 0 6px 0 7px; font-family: var(--display); font-size: 8.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .vbtn { border: 1px solid transparent; border-radius: 1px; background: transparent; color: #46576B; padding: 5px 8px; font-family: var(--display); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .vbtn:hover { color: var(--navy); background: #EDF1F5; }
+  .vbtn.active { background: var(--navy); color: #fff; }
+  .vbtn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  #hud { left: 16px; bottom: 14px; display: flex; gap: 5px; align-items: center; }
+  .hint { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 2px; background: rgba(255, 255, 255, .88); color: #566679; font-family: var(--display); font-size: 8.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+  .stage-mark { right: 16px; bottom: 14px; display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px; border: 1px solid rgba(188, 196, 204, .8); border-radius: 2px; background: rgba(255, 255, 255, .6); color: var(--navy); font-family: var(--display); font-size: 8.5px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; opacity: .8; }
+  .stage-mark .sep { color: var(--silver); }
+  #err { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; color: #8E1F1F; font-size: 14px; background: rgba(255, 255, 255, .9); }
+  @media (max-width: 840px) {
+    #app { flex-direction: column-reverse; }
+    #side { width: auto; flex: 0 0 auto; max-height: 52%; border-right: 0; border-top: 1px solid var(--line); }
+    .masthead { padding: 12px 16px 10px; }
+    .wordmark { width: 150px; }
+    .side-body { padding: 14px 14px 18px; }
+    h1 { font-size: 25px; }
+    #stage { min-height: 46vh; }
+    .stage-mark { display: none; }
+    .viewbar .label { display: none; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <aside id="side">
-    <h1>CRSF / ELRS receiver bay</h1>
-    <p class="lead">All five receiver PCBs rest on the black spacer of the 1x4 2.54 mm male header. Hole-pad bodies sit on pins 1..4 (RX, TX, 5V, GND) with the pins passing through their holes. Solid-pad bodies (RP1, RP4TD) have no holes, so they shift 0.97/1.045 mm away from the header: each pad centre lines up in front of its pin and the pad front edge touches the pin face. Toggle any body to inspect it.</p>
-    <div class="toolbar"><button id="all">Show all</button><button id="none">Hide all</button><button id="reset">Reset view</button></div>
-    <div class="section">Reference board (optional)</div>
-    <div class="rx ref">
-      <input type="checkbox" id="cb_reference_board">
-      <label for="cb_reference_board"><div class="name">KiCad reference board &amp; footprint</div><div class="meta">42 &times; 50 mm demo PCB &middot; 4 M3 holes &middot; J8 PTH pads on the 1x4 header &middot; pin-1 tick &middot; cyan courtyard</div><div class="meta">Turn on to check that the header and every receiver dock onto the reference footprint</div></label>
+    <header class="masthead">
+      __WORDMARK_SVG__
+      <div class="masthead-sub"><span>Open hardware</span><span>KiCad 8</span><span>CERN-OHL-S-2.0</span></div>
+    </header>
+    <div class="side-body">
+      <div class="kicker">CRSF / ELRS</div>
+      <h1>Receiver <span>Bay</span></h1>
+      <p class="lead">One straight <strong>1&times;4 &middot; 2.54 mm</strong> through-hole male header with pad-aligned overlays for five CRSF/ELRS receivers. Toggle a body, solo it, or check the dock against the KiCad reference board.</p>
+      <div class="spec-grid">
+        <div><span class="spec-k">Header</span><span class="spec-v">1&times;4 &middot; 2.54 mm</span></div>
+        <div><span class="spec-k">Bodies</span><span class="spec-v">5 receivers</span></div>
+        <div><span class="spec-k">Courtyard (mm)</span><span class="spec-v">20.19 &times; 28.27</span></div>
+      </div>
+      <div class="toolbar"><button class="btn primary" id="all">Show all</button><button class="btn" id="none">Hide all</button><button class="btn" id="reset">Reset view</button></div>
+      <div class="section">Reference board <span class="count">optional</span></div>
+      <div class="rx ref" id="ref_card">
+        <input type="checkbox" id="cb_reference_board">
+        <label for="cb_reference_board">
+          <div class="name">KiCad reference board <span class="tag silver">footprint</span></div>
+          <div class="meta">42 &times; 50 mm demo PCB &middot; 4 M3 holes &middot; J8 PTH lands &middot; pin-1 tick &middot; cyan courtyard</div>
+          <div class="meta">Switch on to check the dock against the reference placement.</div>
+        </label>
+      </div>
+      <div class="section">Dock models <span class="count" id="count">6 / 6 visible</span></div>
+      <div id="list"></div>
+      <div class="note">Header, reference board and receiver bodies are separate named nodes in the GLBs, so the same toggles work in any glTF viewer that exposes the node tree. Dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).</div>
     </div>
-    <div class="section">Dock models</div>
-    <div id="list"></div>
-    <div class="note">The header (<code>pin_header_1x04_2.54mm_male_vertical</code>), the reference board nodes and the receiver bodies are separate named nodes in the GLBs, so the same toggles work in any glTF viewer that exposes the node tree. Receiver dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).</div>
   </aside>
-  <main id="stage"><canvas id="canvas"></canvas><div id="hud">Drag: orbit &middot; Wheel: zoom</div><div id="err"></div></main>
+  <main id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="stage-ui top-left"><div class="glass"><span class="dot"></span><span id="countGlass">6 / 6 nodes visible</span></div></div>
+    <div class="stage-ui viewbar" role="group" aria-label="Camera view">
+      <span class="label">View</span>
+      <button class="vbtn active" data-view="iso">3/4</button>
+      <button class="vbtn" data-view="top">Top</button>
+      <button class="vbtn" data-view="pin">Pin edge</button>
+      <button class="vbtn" data-view="side">Side</button>
+    </div>
+    <div class="stage-ui" id="hud"><span class="hint">Drag to orbit</span><span class="hint">Scroll to zoom</span></div>
+    <div class="stage-ui stage-mark">FortneyMFG <span class="sep">/</span> Open hardware</div>
+    <div id="err"></div>
+  </main>
 </div>
 <script>
 const GLB_B64 = "__GLB_B64__";
@@ -144,27 +256,75 @@ for (const r of (refGltf.scenes[refGltf.scene] || refGltf.scenes[0]).nodes) {
 // ---------------------------------------------------------------- UI
 const list = document.getElementById("list");
 const visible = {};
-function makeRow(slug, idx) {
+const countEl = document.getElementById("count");
+const countGlass = document.getElementById("countGlass");
+const refCard = document.getElementById("ref_card");
+
+function updateCount() {
+  const on = SLUGS.filter((s) => visible[s]).length;
+  countEl.textContent = `${on} / ${SLUGS.length} visible`;
+  countGlass.textContent = `${on} / ${SLUGS.length} nodes visible`;
+}
+function syncRows() {
+  for (const slug of SLUGS) {
+    const cb = document.getElementById("cb_" + slug);
+    const row = cb ? cb.closest(".rx") : null;
+    if (cb) cb.checked = !!visible[slug];
+    if (row) { row.classList.toggle("on", !!visible[slug]); row.classList.toggle("off", !visible[slug]); }
+  }
+}
+function applyVisibility() { syncRows(); updateCount(); draw(); }
+function setOne(slug, on) {
+  visible[slug] = !!on;
+  const cb = document.getElementById("cb_" + slug);
+  const row = cb ? cb.closest(".rx") : null;
+  if (cb) cb.checked = !!visible[slug];
+  if (row) { row.classList.toggle("on", !!on); row.classList.toggle("off", !on); }
+  updateCount(); draw();
+}
+function solo(slug) {
+  for (const s of SLUGS) visible[s] = (s === slug) || (slug !== HEADER_SLUG && s === HEADER_SLUG);
+  applyVisibility();
+}
+
+function makeRow(slug) {
   const isHeader = slug === HEADER_SLUG;
   const cat = isHeader ? CATALOG.header : CATALOG.receivers[slug];
+  const d = isHeader ? null : cat.dock;
   const meta = isHeader
-    ? `${cat.pins} pins at ${cat.pitch_mm} mm pitch &middot; ${cat.width} &times; ${cat.length} mm insulator &middot; ${cat.thickness} mm above PCB`
-    : `${cat.width} &times; ${cat.length} &times; ${cat.thickness} mm &middot; ${cat.antennas} antenna${cat.antennas > 1 ? "s" : ""}`;
-  const row = document.createElement("div"); row.className = "rx";
+    ? `${cat.pins} pins &middot; ${cat.pitch_mm} mm pitch &middot; ${cat.width} &times; ${cat.length} mm insulator &middot; ${cat.thickness} mm above PCB`
+    : `${cat.manufacturer} &middot; ${cat.width} &times; ${cat.length} &times; ${cat.thickness} mm &middot; ${cat.antennas} antenna${cat.antennas > 1 ? "s" : ""}`;
+  let tag = '<span class="tag navy">header</span>';
+  let dockLine = "pin row y = 0 &middot; pin 1 at &minus;X &middot; 0.64 mm square posts";
+  if (!isHeader) {
+    if (cat.pad_holes) {
+      tag = '<span class="tag cyan">through-hole</span>';
+      dockLine = `lift ${d.lift.toFixed(2)} mm on black spacer &middot; pad centres aligned to pins 1&ndash;4 &middot; ${cat.pad_hole_mm.toFixed(1)} mm holes`;
+    } else {
+      tag = '<span class="tag gold">edge pads</span>';
+      dockLine = `pads in front of pins &middot; away ${d.away_from_header_mm.toFixed(3)} mm &middot; lift ${d.lift.toFixed(2)} mm on black spacer`;
+    }
+  }
+  const row = document.createElement("div"); row.className = "rx on";
   const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "cb_" + slug; cb.checked = true; cb.dataset.slug = slug;
   const lab = document.createElement("label"); lab.htmlFor = cb.id;
-  lab.innerHTML = `<div class="name">${cat.name}</div><div class="meta">${meta}</div><div class="meta">${cat.pads}</div><div class="slug">${slug}</div>`;
-  cb.addEventListener("change", () => { visible[slug] = cb.checked; draw(); });
-  row.appendChild(cb); row.appendChild(lab); list.appendChild(row);
+  lab.innerHTML = `<div class="name">${cat.name} ${tag}</div><div class="meta">${meta}</div><div class="meta">${cat.pads}</div><div class="dockline">${dockLine}</div><div class="slug">${slug}</div>`;
+  cb.addEventListener("change", () => setOne(slug, cb.checked));
+  const soloBtn = document.createElement("button"); soloBtn.type = "button"; soloBtn.className = "solo"; soloBtn.textContent = "Solo";
+  soloBtn.title = isHeader ? "Show only the header" : "Show only this receiver + the header";
+  soloBtn.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); solo(slug); });
+  row.appendChild(cb); row.appendChild(lab); row.appendChild(soloBtn); list.appendChild(row);
   visible[slug] = true;
 }
 SLUGS.forEach(makeRow);
-document.getElementById("all").onclick = () => { for (const s of SLUGS) { visible[s] = true; document.getElementById("cb_" + s).checked = true; } draw(); };
-document.getElementById("none").onclick = () => { for (const s of SLUGS) { visible[s] = false; document.getElementById("cb_" + s).checked = false; } draw(); };
+updateCount();
+
+document.getElementById("all").onclick = () => { for (const s of SLUGS) visible[s] = true; applyVisibility(); };
+document.getElementById("none").onclick = () => { for (const s of SLUGS) visible[s] = false; applyVisibility(); };
 
 // ---------------------------------------------------------------- WebGL
 const canvas = document.getElementById("canvas");
-const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true });
 function fail(msg) { const e = document.getElementById("err"); e.style.display = "flex"; e.textContent = msg; }
 if (!gl) fail("WebGL is not available in this browser.");
 const VS = `attribute vec3 aPos; attribute vec3 aNorm; uniform mat4 uViewProj; uniform vec3 uOffset; varying vec3 vNorm; varying vec3 vWorld;
@@ -202,19 +362,50 @@ function mat4LookAt(eye, target, up) {
   return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * eye[0] + xy * eye[1] + xz * eye[2]), -(yx * eye[0] + yy * eye[1] + yz * eye[2]), -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1]);
 }
 function mat4Mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
-const target = [0, 0.0014, -0.0125];
-let theta = 0.42, phi = 0.58, dist = 0.078;
+
+const CAM_DOCK = { target: [0, 0.0014, -0.0125], dist: 0.078 };
+const CAM_BOARD = { target: [0, 0.0008, -0.0026], dist: 0.118 };
+const VIEWS = {
+  iso:  { theta: 0.42, phi: 0.58, zoom: 1.00 },
+  top:  { theta: 0.00, phi: 1.34, zoom: 1.04 },
+  pin:  { theta: 0.00, phi: 0.15, zoom: 1.00 },
+  side: { theta: 1.57, phi: 0.26, zoom: 1.02 }
+};
+let activeView = "iso";
+let theta = VIEWS.iso.theta, phi = VIEWS.iso.phi, dist = CAM_DOCK.dist;
+const target = CAM_DOCK.target.slice();
 let showReferenceBoard = false;
-const CAM_PRESETS = { dock: { target: [0, 0.0014, -0.0125], dist: 0.078 }, board: { target: [0, 0.0008, -0.0026], dist: 0.118 } };
-function applyCamPreset(which) { const p = CAM_PRESETS[which] || CAM_PRESETS.dock; target[0] = p.target[0]; target[1] = p.target[1]; target[2] = p.target[2]; dist = p.dist; }
+
+function fitFraming(keepAngles) {
+  const v = VIEWS[activeView] || VIEWS.iso;
+  const frame = showReferenceBoard ? CAM_BOARD : CAM_DOCK;
+  if (!keepAngles) { theta = v.theta; phi = v.phi; }
+  target[0] = frame.target[0]; target[1] = frame.target[1]; target[2] = frame.target[2];
+  dist = frame.dist * v.zoom;
+}
+function markActiveView() {
+  document.querySelectorAll(".vbtn").forEach((b) => b.classList.toggle("active", b.dataset.view === activeView));
+}
+function applyView(name) {
+  activeView = Object.prototype.hasOwnProperty.call(VIEWS, name) ? name : "iso";
+  fitFraming(false); markActiveView(); draw();
+}
 function cameraEye() { return [target[0] + dist * Math.sin(theta) * Math.cos(phi), target[1] + dist * Math.sin(phi), target[2] + dist * Math.cos(theta) * Math.cos(phi)]; }
+
 let dragging = false, lastX = 0, lastY = 0;
 canvas.addEventListener("pointerdown", (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.classList.add("dragging"); canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener("pointermove", (e) => { if (!dragging) return; theta -= (e.clientX - lastX) * 0.008; phi = Math.max(0.06, Math.min(1.52, phi + (e.clientY - lastY) * 0.008)); lastX = e.clientX; lastY = e.clientY; draw(); });
-canvas.addEventListener("pointerup", (e) => { dragging = false; canvas.classList.remove("dragging"); });
+canvas.addEventListener("pointermove", (e) => { if (!dragging) return; theta -= (e.clientX - lastX) * 0.008; phi = Math.max(0.06, Math.min(1.42, phi + (e.clientY - lastY) * 0.008)); lastX = e.clientX; lastY = e.clientY; draw(); });
+canvas.addEventListener("pointerup", () => { dragging = false; canvas.classList.remove("dragging"); });
+canvas.addEventListener("pointercancel", () => { dragging = false; canvas.classList.remove("dragging"); });
 canvas.addEventListener("wheel", (e) => { e.preventDefault(); dist = Math.max(0.032, Math.min(0.24, dist * Math.exp(e.deltaY * 0.001))); draw(); }, { passive: false });
-document.getElementById("cb_reference_board").addEventListener("change", (e) => { showReferenceBoard = e.target.checked; applyCamPreset(showReferenceBoard ? "board" : "dock"); draw(); });
-document.getElementById("reset").onclick = () => { theta = 0.42; phi = 0.58; applyCamPreset(showReferenceBoard ? "board" : "dock"); draw(); };
+
+document.getElementById("cb_reference_board").addEventListener("change", (e) => {
+  showReferenceBoard = e.target.checked;
+  refCard.classList.toggle("on", showReferenceBoard);
+  fitFraming(true); draw();
+});
+document.getElementById("reset").onclick = () => applyView("iso");
+document.querySelectorAll(".vbtn").forEach((b) => b.addEventListener("click", () => applyView(b.dataset.view)));
 
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2); const w = Math.max(1, Math.floor(canvas.clientWidth * dpr)), h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
@@ -224,7 +415,7 @@ function resize() {
 function draw() {
   if (!gl) return;
   const [w, h] = resize(); gl.viewport(0, 0, w, h);
-  gl.clearColor(0.935, 0.945, 0.958, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
   const proj = mat4Perspective(32 * Math.PI / 180, w / h, 0.002, 1.0);
   const view = mat4LookAt(cameraEye(), target, [0, 1, 0]);
@@ -262,6 +453,11 @@ def main():
         ref_b64 = base64.b64encode(f.read()).decode("ascii")
     with open(CATALOG, encoding="utf-8") as f:
         catalog = json.load(f)
+    with open(WORDMARK, encoding="utf-8") as f:
+        wordmark = f.read().strip()
+    wordmark = wordmark.replace("<svg ", '<svg class="wordmark" ', 1)
+    with open(FAVICON, "rb") as f:
+        favicon_b64 = base64.b64encode(f.read()).decode("ascii")
     header_slug = catalog["header"]["slug"]
     slugs = [header_slug] + list(catalog["receivers"].keys())
     html = (
@@ -270,6 +466,8 @@ def main():
         .replace("__CATALOG__", json.dumps(catalog))
         .replace("__SLUGS__", json.dumps(slugs))
         .replace("__HEADER_SLUG__", json.dumps(header_slug))
+        .replace("__WORDMARK_SVG__", wordmark)
+        .replace("__FAVICON__", favicon_b64)
     )
     for out in (OUT, DOCS_INDEX):
         with open(out, "w", encoding="utf-8", newline="\n") as f:

@@ -25,6 +25,14 @@ RX_DIR = os.path.join(ROOT, "models")
 OUT = os.path.join(ROOT, "docs", "images", "receiver-bodies.png")
 CATALOG = os.path.join(RX_DIR, "receiver_catalog.json")
 
+BG = (244, 246, 248)
+CARD = (255, 255, 255)
+INK = (27, 39, 53)
+MUTED = (93, 106, 122)
+NAVY = (25, 69, 125)
+SILVER = (188, 196, 204)
+SILVER_LIGHT = (221, 227, 233)
+
 
 def load_world_glb(path):
     """Load our Y-up GLB into the renderer's Z-up world (mm)."""
@@ -72,40 +80,94 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
+def draw_tag(dr, x, y, text, kind):
+    palette = {
+        "navy": ((25, 69, 125), (255, 255, 255)),
+        "silver": ((221, 227, 233), (25, 69, 125)),
+    }
+    bg, fg = palette.get(kind, palette["navy"])
+    f = font(11, True)
+    tw = dr.textlength(text, font=f)
+    dr.rounded_rectangle([x, y, x + tw + 20, y + 24], radius=12, fill=bg)
+    dr.text((x + 10, y + 5), text, font=f, fill=fg)
+    return tw + 20
+
+
 def main():
     with open(CATALOG, encoding="utf-8") as f:
         cat = json.load(f)
     slugs = list(cat["receivers"].keys())
-    W, H = 640, 680
-    header = 88
-    cols, rows = 3, 2
-    canvas = Image.new("RGB", (cols * W, header + rows * H), (244, 245, 247))
+
+    M, GAP, HEADER = 24, 18, 118
+    CARD_W, CARD_H = 632, 670
+    W = 3 * CARD_W + 2 * GAP + 2 * M
+    H = HEADER + 18 + 2 * CARD_H + GAP + M
+    canvas = Image.new("RGB", (W, H), BG)
     dr = ImageDraw.Draw(canvas)
-    dr.text((26, 16), "CRSF / ELRS receiver bodies - shared dock overlay", font=font(27, True), fill=(32, 38, 48))
-    dr.text((26, 52), "TBS Crossfire Nano RX & Diversity Nano RX | RadioMaster RP1 V2, RP3 V2, RP4TD  -  docked to a 1x4 2.54 mm male header  -  Fortney Manufacturing LLC  -  CERN-OHL-S-2.0",
-            font=font(15), fill=(88, 96, 108))
+
+    # ---- header band ----
+    dr.rectangle([0, 0, W, HEADER], fill=NAVY)
+    # official FortneyMFG wordmark (white), kept at its native aspect ratio
+    wm_path = os.path.join(ROOT, "docs", "assets", "fortneymfg-wordmark-white.png")
+    if os.path.exists(wm_path):
+        wm = Image.open(wm_path).convert("RGBA")
+        wm_h = 34
+        wm_w = round(wm.width * wm_h / wm.height)
+        wm = wm.resize((wm_w, wm_h), Image.LANCZOS)
+        canvas.paste(wm, (36, 18), wm)
+        tx0 = 36 + wm_w + 30
+    else:
+        tx0 = 36
+    dr.line([tx0 - 16, 16, tx0 - 16, 52], fill=SILVER, width=1)
+    dr.text((tx0, 20), "CRSF / ELRS Receiver Bay", font=font(27, True), fill=(255, 255, 255))
+    dr.text((tx0, 52), "KiCad 8 footprint + 3D receiver overlays", font=font(13), fill=SILVER)
+    dr.text((40, 76), "Five receivers. One 1x4 - 2.54 mm male header. Pad-aligned, spacer-seated, toggleable.",
+            font=font(14), fill=SILVER_LIGHT)
+    f1 = font(11, True)
+    t1 = "OPEN HARDWARE  /  CERN-OHL-S-2.0"
+    dr.text((W - 34 - dr.textlength(t1, font=f1), 31), t1, font=f1, fill=SILVER_LIGHT)
+    f2 = font(11)
+    t2 = "FORTNEY MANUFACTURING LLC"
+    dr.text((W - 34 - dr.textlength(t2, font=f2), 51), t2, font=f2, fill=SILVER)
+    dr.rectangle([0, HEADER - 4, W, HEADER], fill=SILVER)
+
+    # quiet blueprint grid on the body
+    for gx in range(20, W, 40):
+        dr.line([gx, HEADER + 1, gx, H], fill=(231, 235, 240), width=1)
+    for gy in range(HEADER + 28, H, 40):
+        dr.line([0, gy, W, gy], fill=(231, 235, 240), width=1)
 
     cells = []
+    img_w, img_h = CARD_W - 24, CARD_H - 86
     for slug in slugs:
+        c = cat["receivers"][slug]
         tris, cols_ = load_world_glb(os.path.join(RX_DIR, slug + ".glb"))
-        img, _ = render(tris, cols_, "58,44", W, H, top_margin=6, bg=(244, 245, 247))
-        cells.append((slug, img, cat["receivers"][slug]["name"], f"{cat['receivers'][slug]['width']} x {cat['receivers'][slug]['length']} x {cat['receivers'][slug]['thickness']} mm  |  {cat['receivers'][slug]['antennas']} antenna" + ("s" if cat["receivers"][slug]["antennas"] > 1 else "")))
+        img, _ = render(tris, cols_, "58,44", img_w, img_h, top_margin=8, bg=CARD)
+        sub = f"{c['width']} x {c['length']} x {c['thickness']} mm  |  {c['antennas']} antenna" + ("s" if c["antennas"] > 1 else "") + f"  |  {c['manufacturer']}"
+        tag, kind = ("THROUGH-HOLE", "navy") if c["pad_holes"] else ("EDGE PADS", "silver")
+        cells.append((img, c["name"], sub, tag, kind))
     tris, cols_ = load_world_glb(os.path.join(RX_DIR, "receiver-bodies.glb"))
-    img, _ = render(tris, cols_, "90,88", W, H, top_margin=6, bg=(244, 245, 247))
-    cells.append(("Overlay", img, "All five bodies + 1x4 header (docked)", "PCB undersides on black spacer; holes take pins; solid pads touch pin faces"))
+    img, _ = render(tris, cols_, "90,88", img_w, img_h, top_margin=8, bg=CARD)
+    cells.append((img, "All five bodies + 1x4 header (docked)", "PCB undersides on black spacer; holes take pins; solid pads touch pin faces", "OVERLAY", "silver"))
 
-    for i, (_slug, img, title, sub) in enumerate(cells):
-        x = (i % cols) * W
-        y = header + (i // cols) * H
-        # thin card border
-        dr.rectangle([x + 8, y + 6, x + W - 8, y + H - 8], outline=(219, 224, 232), width=1, fill=(247, 248, 250))
-        # paste cropped image area (leave 70 px label bar at top)
-        inner = img.crop((0, 6, W, H))
-        canvas.paste(inner, (x, y + 62))
-        dr.text((x + 22, y + 14), title, font=font(19, True), fill=(30, 38, 50))
-        dr.text((x + 22, y + 39), sub, font=font(13), fill=(96, 106, 120))
+    for i, (img, title, sub, tag, kind) in enumerate(cells):
+        x = M + (i % 3) * (CARD_W + GAP)
+        y = HEADER + 18 + (i // 3) * (CARD_H + GAP)
+        # flat card with silver border, navy header tick
+        dr.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], radius=4, fill=CARD, outline=(205, 214, 224), width=1)
+        dr.rectangle([x, y + 16, x + 4, y + 62], fill=NAVY if kind == "navy" else SILVER)
+        dr.text((x + 24, y + 17), title, font=font(19, True), fill=INK)
+        dr.text((x + 24, y + 45), sub, font=font(13), fill=MUTED)
+        # accent underline
+        dr.rectangle([x + 24, y + 66, x + 68, y + 68], fill=NAVY if kind == "navy" else SILVER)
+        # right-aligned tag
+        f = font(11, True)
+        tw = dr.textlength(tag, font=f) + 20
+        draw_tag(dr, x + CARD_W - 20 - tw, y + 16, tag, kind)
+        canvas.paste(img, (x + 12, y + 78))
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    canvas.save(OUT)
+    canvas.save(OUT, optimize=True)
     print("wrote", os.path.relpath(OUT, ROOT), canvas.size)
 
 
