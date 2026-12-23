@@ -93,7 +93,7 @@ def main():
 
     # Board documentation.
     add_text(board, "CRSF / ELRS RECEIVER BAY - 42 x 50 mm REFERENCE DEMO (unrouted)", 2.0, 49.0, 0.8, pcbnew.Cmts_User)
-    add_text(board, "J8 origin (21.0, 30.0) top side: 1x4 2.54 mm male header pin row at v=30; CRSF pads aligned to pins 1..4 (RX TX 5V GND); bodies u 9.46..27.88, v 6.95..31.25; courtyard u 9.21..28.13, v 6.70..34.0", 2.0, 47.6, 0.7, pcbnew.Cmts_User)
+    add_text(board, "J8 origin (21.0, 30.0) top side: 1x4 2.54 mm male header pin row at v=30; CRSF pads aligned to pins 1..4 (RX TX 5V GND); bodies u 9.46..27.88, v 5.98..31.25; courtyard u 9.21..28.13, v 5.73..34.0", 2.0, 47.6, 0.7, pcbnew.Cmts_User)
     add_text(board, "Dock pinout: 1 RX, 2 TX, 3 5V, 4 GND (receiver-side names). 4-pin 2.54 mm female jumper cable plugs down onto the male header; antenna pigtails are user-supplied.", 2.0, 46.2, 0.7, pcbnew.Cmts_User)
     add_text(board, "CRSF/ELRS RECEIVER BAY DEMO", 21.0, 45.0, 0.9, pcbnew.F_SilkS)
     add_text(board, "J8: 1 RX  2 TX  3 5V  4 GND", 21.0, 43.4, 0.8, pcbnew.F_SilkS)

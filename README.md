@@ -82,16 +82,19 @@ pins 8.5 mm above the PCB and 3.0 mm solder tails below it.
 
 Every receiver uses a **2.54 mm CRSF pad row** and its PCB underside rests directly on the
 black header insulator (2.5 mm above the carrier). Hole-pad receivers have their selected RX,
-TX, 5V and GND pads directly on header pins 1?4; solid-pad receivers are shifted sideways by
-half a pitch so each pin sits in the gap immediately beside its own pad instead of under it:
+TX, 5V and GND pads directly on header pins 1?4 so the pins pass through the holes. Solid-pad
+receivers have no holes, so they are shifted sideways half a pitch (pins sit in the gaps
+beside their pads) **and away from the header** until their front board/pad edge (local
+y = ?0.32 mm) only touches the pin faces ? no pin passes through the PCB ? while the board
+still overlaps the 1.25 mm half-depth insulator by 0.93 mm and rests on it:
 
 | Receiver | Pads next to header pins 1 RX / 2 TX / 3 5V / 4 GND | Pad style | Dock X shift | Dock lift above PCB |
 |---|---|---|---|---|
 | TBS Crossfire Nano RX | CH2 / CH1 / 5V IN / GND (front row, 4 holes) | 1.0 mm holes | 0 | **1.60 mm** ? PCB underside rests on the black spacer; pins pass through holes |
 | TBS Crossfire Diversity Nano RX | CH2 / CH1 / 5V IN / GND (pads 3?6 of the 6-hole front row) | 1.0 mm holes | **?2.54 mm** (body shifted left so pins 1?4 meet CH2..GND, not CH4..CH1) | **1.50 mm** ? PCB underside rests on the black spacer; pins pass through holes |
-| RadioMaster RP1 V2 | RX / TX / 5V / G (pads at ?5.08 / ?2.54 / 0 / +2.54 mm, pins at ?3.81 / ?1.27 / +1.27 / +3.81 mm) | solid pads, no holes | **?1.27 mm** | **1.65 mm** ? PCB underside rests on the black spacer; each pin sits in the gap beside its own pad |
+| RadioMaster RP1 V2 | RX pad at ?5.08 next to pin 1 at ?3.81; TX ?2.54 / pin ?1.27; 5V 0 / pin +1.27; G +2.54 / pin +3.81 | solid pads, no holes | **?1.27 mm** sideways, **?0.97 mm** away from header | **1.65 mm** ? PCB underside on black spacer; pins sit in the gaps beside pads and only touch the board/pad front edge |
 | RadioMaster RP3 V2 | R / T / 5V / G (pad holes on pins 1?4) | 1.0 mm holes | 0 | **1.50 mm** ? PCB underside rests on the black spacer; pins pass through holes |
-| RadioMaster RP4TD | RX / TX / 5V / GND (pads at ?5.08 / ?2.54 / 0 / +2.54 mm, pins at ?3.81 / ?1.27 / +1.27 / +3.81 mm) | solid pads, no holes | **?1.27 mm** | **1.50 mm** ? PCB underside rests on the black spacer; each pin sits in the gap beside its own pad |
+| RadioMaster RP4TD | RX pad at ?5.08 next to pin 1 at ?3.81; TX ?2.54 / pin ?1.27; 5V 0 / pin +1.27; GND +2.54 / pin +3.81 | solid pads, no holes | **?1.27 mm** sideways, **?1.045 mm** away from header | **1.50 mm** ? PCB underside on black spacer; pins sit beside pads and only touch the board/pad front edge |
 
 ## Footprint and dock geometry
 
@@ -103,12 +106,13 @@ half a pitch so each pin sits in the gap immediately beside its own pad instead 
   x ?5.08 mm, y ?1.25 mm. Receiver bodies extend towards local **?Y**, with their CRSF pad
   row centred on local y = 0.
 - Every receiver PCB underside rests on the 2.5 mm black spacer (lifts 1.50?1.65 mm above the
-  carrier): TBS Nano/Diversity, RP3 pins pass through pad holes; RP1/RP4TD sit one half-pitch
-  (1.27 mm) shifted left so each pin sits in the gap beside its pad.
-- Body union: local **x ?11.54..+6.88 mm**, y **?23.05..+1.25 mm** (18.42 mm wide with the
-  shifted TBS Diversity and half-pitch solid-pad bodies; 24.30 mm tall).
+  carrier): TBS Nano/Diversity and RP3 have pins through pad holes; RP1/RP4TD are shifted
+  1.27 mm sideways and 0.97/1.045 mm away from the header so their front board/pad edge at
+  local y = ?0.32 mm only touches the pin faces.
+- Body union: local **x ?11.54..+6.88 mm**, y **?24.02..+1.25 mm** (18.42 mm wide; the RP4TD
+  body now sets the antenna-side extent at ?24.02 mm because it is shifted 1.045 mm away).
 - Header handling zone: local y reaches +4.0 mm on the far side of the header.
-- Courtyard: local **x ?11.79..+7.13 mm**, y **?23.30..+4.0 mm (18.92 x 27.30 mm)**.
+- Courtyard: local **x ?11.79..+7.13 mm**, y **?24.27..+4.0 mm (18.92 x 28.27 mm)**.
 - Six 3D model entries, all first-party: the 1x4 header STEP + five receiver STEP bodies,
   all referenced as `${KIPRJMOD}/models/<slug>.step`; model offsets encode the pad-aligned
   dock transforms above.
@@ -199,16 +203,16 @@ Key tools (run with a suitable Python as noted in the docstrings):
 
 The design was originally placed on
 [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1)
-as bottom-side J8. This revision seats every receiver on the black spacer and shifts TBS
-Diversity ?2.54 mm (plus RP1/RP4TD ?1.27 mm sideways), giving a **18.92 x 27.30 mm**
-courtyard. At the old CM5 J8 origin (u = 90.0 mm, bottom, rotated 180?) the TBS Diversity body
-would still reach u = 101.54 mm ? 1.54 mm past the 100 mm board edge ? so **the old CM5 J8
-position and clearance numbers are not valid for this revision**. CM5 AIO V1 needs a new bay
-placement/floorplan check before syncing this footprint. The standalone demo board is the
-validated placement for this revision: courtyard u 9.21..28.13 mm, v 6.70..34.00 mm; 6.70 mm
-to the top edge and 2.11 mm to the nearest M3 hole courtyard. The optional Adafruit BNO085
-breakout THT pin field in the old CM5 corner remains a bay conflict whenever the bay is
-populated.
+as bottom-side J8. This revision seats every receiver on the black spacer, shifts TBS
+Diversity ?2.54 mm and shifts RP1/RP4TD ?1.27 mm sideways plus 0.97/1.045 mm away from the
+header, giving an **18.92 x 28.27 mm** courtyard. At the old CM5 J8 origin (u = 90.0 mm,
+bottom, rotated 180?) the TBS Diversity body would still reach u = 101.54 mm ? 1.54 mm past the
+100 mm board edge ? so **the old CM5 J8 position and clearance numbers are not valid for this
+revision**. CM5 AIO V1 needs a new bay placement/floorplan check before syncing this
+footprint. The standalone demo board is the validated placement for this revision: courtyard
+u 9.21..28.13 mm, v 5.73..34.00 mm; 5.73 mm to the top edge and 2.11 mm to the nearest M3
+hole courtyard. The optional Adafruit BNO085 breakout THT pin field in the old CM5 corner
+remains a bay conflict whenever the bay is populated.
 
 ## Regeneration (quick reference)
 

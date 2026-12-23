@@ -15,8 +15,9 @@ Checks
   PCB underside rests on the black header insulator (lift = 2.5 mm - PCB underside):
   - through-hole pad bodies (TBS Nano, TBS Diversity, RP3): pad centres coincide with the
     pins, which pass through the pad holes;
-  - solid-pad bodies (RP1, RP4TD): body is shifted -1.27 mm sideways so each pin sits in
-    the gap immediately to the right of its own pad (next to it, not under it);
+  - solid-pad bodies (RP1, RP4TD): no holes, so the body is shifted -1.27 mm sideways (pins
+    in the gap beside each pad) and away from the header by inset + pin/2 (0.97 / 1.045 mm)
+    so the front board/pad edge is at local y = -0.32 mm, only touching the pin faces;
   - TBS Diversity is shifted -2.54 mm so pins 1..4 meet pads CH2/CH1/5V/GND;
 * courtyard covers the shifted union envelope + 0.25 mm + 4 mm header handling zone;
 * each STEP/GLB exists, catalog envelopes match, the standalone overlay GLB exposes the
@@ -161,13 +162,23 @@ def main():
             check(mapped_xs == want_xs and all(abs((p - q) - 1.27) <= 0.002 for p, q in zip(header_xs, mapped_xs)),
                   f"{slug}: solid pads {sel_xs} shifted -1.27 mm; each pin sits in the gap beside its pad (pin - pad = +1.27 mm)")
         pad_center_local_y = -(dk["pad_y"] + dk["offset_y"])
-        check(abs(pad_center_local_y) <= 0.001, f"{slug}: pad row centre sits on header pin row y = 0")
+        board_edge_local_y = pad_center_local_y + cat["pad_inset_mm"]
+        half_pin = header["pin_section_mm"] / 2.0
+        if cat["pad_holes"]:
+            check(abs(pad_center_local_y) <= 0.001, f"{slug}: pad holes sit on header pin row y = 0")
+        else:
+            want_away = cat["pad_inset_mm"] + half_pin
+            check(abs(dk["away_from_header_mm"] - want_away) <= 0.001
+                  and abs(board_edge_local_y + half_pin) <= 0.001
+                  and abs(pad_center_local_y + want_away) <= 0.001,
+                  f"{slug}: no holes -> body shifted {want_away:.3f} mm away from header; front board/pad edge at y = {board_edge_local_y:.2f} mm touches pin faces (pins at -0.32..+0.32 mm)")
         want_lift = dock["header_plastic_h_mm"] - cat["pcb_underside_mm"]
         check(abs(dk["lift"] - want_lift) <= 0.001,
               f"{slug}: receiver PCB underside rests on the black header spacer (lift = 2.5 - {cat['pcb_underside_mm']:.2f} = {want_lift:.2f} mm)")
         align_summary[slug] = {
             "pads": sel_xs, "pad_holes": cat["pad_holes"], "mapped_pin_xs": mapped_xs,
-            "lift_mm": dk["lift"], "offset_y_mm": dk["offset_y"], "overlay_z_mm": dk["overlay_z"],
+            "lift_mm": dk["lift"], "offset_x_mm": dk["offset_x"], "offset_y_mm": dk["offset_y"],
+            "away_from_header_mm": dk["away_from_header_mm"], "overlay_z_mm": dk["overlay_z"],
         }
         check(os.path.getsize(os.path.join(ROOT, "models", slug + ".step")) > 0, f"{slug}.step exists")
         check(os.path.getsize(os.path.join(ROOT, "models", slug + ".glb")) > 0, f"models/{slug}.glb exists")
@@ -205,10 +216,17 @@ def main():
         check(abs(tr[0] - dk["offset_x"] / 1000.0) < 1e-6 and abs(tr[1] - dk["lift"] / 1000.0) < 1e-6
               and abs(tr[2] - dk["overlay_z"] / 1000.0) < 1e-6,
               f"overlay {slug}: translation ({dk['offset_x']:.2f}, {dk['lift']:.2f}, {dk['overlay_z']:.2f}) mm")
-        # overlay pad centres = header pin row (Z) and header pin X positions
+        # overlay Z: hole pads centred on pin row; solid-pad board edge touches pin faces
         pad_z = -dk["pad_y"] + dk["overlay_z"]
-        check(abs(pad_z - dock["overlay_header_row_z_mm"]) <= 0.001,
-              f"overlay {slug}: pad centres align with header pin row Z = +{dock['overlay_header_row_z_mm']} mm")
+        edge_z = pad_z + cat["pad_inset_mm"]
+        row_z = dock["overlay_header_row_z_mm"]
+        if cat["pad_holes"]:
+            check(abs(pad_z - row_z) <= 0.001,
+                  f"overlay {slug}: pad hole centres align with header pin row Z = +{row_z} mm")
+        else:
+            check(abs(edge_z - (row_z - header["pin_section_mm"] / 2.0)) <= 0.001
+                  and abs(pad_z - (row_z - dk["away_from_header_mm"])) <= 0.001,
+                  f"overlay {slug}: front board/pad edge at Z = {edge_z:.2f} mm touches pin faces at Z = {row_z - header['pin_section_mm']/2:.2f} mm (pad centres at Z = {pad_z:.2f} mm)")
         per_nodes = glb_scene_nodes(os.path.join(ROOT, "models", slug + ".glb"))
         check(per_nodes == [HEADER_SLUG, slug], f"models/{slug}.glb includes the 1x4 header node + receiver node")
 
