@@ -3,16 +3,14 @@
 """Re-apply per-solid colours of the generated receiver STEP bodies in a KiCad GLB.
 
 KiCad 8's GLB writer does not carry the STEP colours of multi-solid generated models
-(the receiver bodies export white).  ``tools/generate_receivers.py`` records the
-intended linear-RGB colour of every solid in ``models/color_manifest.json``.  This
-script walks the GLB node tree, finds the footprint-reference nodes in model order and
-assigns materials/primitives accordingly.  The official JST-GH connector model is not
-touched (KiCad exports its colours itself).
+(the 1x4 header and receiver bodies export white).  ``tools/generate_receivers.py``
+records the intended linear-RGB colour of every solid in ``models/color_manifest.json``.
+This script walks the GLB node tree, finds the footprint-reference nodes in model order
+(header first, then the five receivers) and assigns materials/primitives accordingly.
 
-A KiCad board that uses the receiver-bay footprint (for example the demo board or
-CM5 AIO V1) emits every 3D model of that footprint as a sibling node named after the
-reference.  The generated receiver nodes are recognised by their StepBuilder mesh names
-(``box_<i>_0``, ``poly_<i>_0``, ``cyl_<i>_0``); the connector node is skipped.
+A KiCad board that uses the receiver-bay footprint emits every 3D model of that footprint
+as a sibling node named after the reference.  The generated nodes are recognised by their
+StepBuilder mesh names (``box_<i>_0``, ``poly_<i>_0``, ``cyl_<i>_0``).
 
 Usage::
 
@@ -43,7 +41,7 @@ def main():
     with open(args.manifest, encoding="utf-8") as f:
         manifest = json.load(f)
     model_colors = manifest.get("models", manifest)
-    # Keep footprint model order: generate_receivers.py writes one entry per model.
+    # Keep footprint model order: header first, then five receivers.
     colorsets: list[list[list[float]]] = list(model_colors.values())
 
     g = GLTF2().load(args.glb)
@@ -107,10 +105,10 @@ def main():
     g.save_binary(args.glb)
     print(
         f"recolored {changed} meshes in {os.path.basename(args.glb)} "
-        f"(receiver models: {model_idx}/{len(colorsets)}, reference: {args.ref})"
+        f"(bay models: {model_idx}/{len(colorsets)}, reference: {args.ref})"
     )
     if model_idx != len(colorsets):
-        print(f"WARNING: expected {len(colorsets)} generated receiver models under reference {args.ref}", file=sys.stderr)
+        print(f"WARNING: expected {len(colorsets)} generated bay models under reference {args.ref}", file=sys.stderr)
 
 
 if __name__ == "__main__":

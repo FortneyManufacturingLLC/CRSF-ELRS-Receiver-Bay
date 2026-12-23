@@ -8,7 +8,8 @@ Run with KiCad 8's bundled Python (needs ``pcbnew``)::
 
 The demo is a 42 x 50 mm, 2-layer, unrouted carrier coupon:
 * J8 = ``CRSF-ELRS-Receiver-Bay:CRSF_ELRS_Receiver_Bay`` at board-local (21.0, 30.0) mm
-  (top side, connector opening toward the lower board edge, antennas toward the top);
+  (top side: straight 1x4 2.54 mm male pin header at the pin row, receiver bodies and
+  antennas extending toward the top of the board);
 * four M3 NPTH mounting holes at (4.5, 4.5), (37.5, 4.5), (4.5, 45.5), (37.5, 45.5);
 * silkscreen/Cmts.User notes for the pinout and reference geometry.
 
@@ -86,14 +87,14 @@ def main():
 
     # The receiver bay under test.
     j8 = add_fp(board, PRETTY, "CRSF_ELRS_Receiver_Bay", "J8",
-                "CRSF/ELRS receiver bay - JST-GH 4P (1 RX, 2 TX, 3 5V, 4 GND) + overlay of TBS CF Nano/Div Nano, RM RP1 V2/RP3 V2/RP4TD",
+                "CRSF/ELRS receiver bay - 1x4 2.54 mm male pin header (1 RX, 2 TX, 3 5V, 4 GND) + overlay of TBS CF Nano/Div Nano, RM RP1 V2/RP3 V2/RP4TD",
                 J8_U, J8_V)
     j8.SetFPID(pcbnew.LIB_ID(LIB_NICK, "CRSF_ELRS_Receiver_Bay"))
 
     # Board documentation.
     add_text(board, "CRSF / ELRS RECEIVER BAY - 42 x 50 mm REFERENCE DEMO (unrouted)", 2.0, 49.0, 0.8, pcbnew.Cmts_User)
-    add_text(board, "J8 footprint origin (21.0, 30.0) top side; connector opening toward +v; antennas toward -v; bodies u 12.0..30.0, v 3.6..27.6; courtyard u 11.75..30.25, v 3.35..40.0", 2.0, 47.6, 0.7, pcbnew.Cmts_User)
-    add_text(board, "Dock pinout: 1 RX, 2 TX, 3 5V, 4 GND (receiver-side names). Antenna pigtails and cabling are user-supplied.", 2.0, 46.2, 0.7, pcbnew.Cmts_User)
+    add_text(board, "J8 origin (21.0, 30.0) top side: 1x4 2.54 mm straight male header pin row at v=30; receivers toward -v; bodies u 12..30, v 3.6..27.6; courtyard u 11.75..30.25, v 3.35..34.0", 2.0, 47.6, 0.7, pcbnew.Cmts_User)
+    add_text(board, "Dock pinout: 1 RX, 2 TX, 3 5V, 4 GND (receiver-side names). 4-pin 2.54 mm female jumper cable plugs down onto the male header; antenna pigtails are user-supplied.", 2.0, 46.2, 0.7, pcbnew.Cmts_User)
     add_text(board, "CRSF/ELRS RECEIVER BAY DEMO", 21.0, 45.0, 0.9, pcbnew.F_SilkS)
     add_text(board, "J8: 1 RX  2 TX  3 5V  4 GND", 21.0, 43.4, 0.8, pcbnew.F_SilkS)
     add_text(board, "CERN-OHL-S-2.0", 21.0, 2.0, 0.8, pcbnew.F_SilkS)

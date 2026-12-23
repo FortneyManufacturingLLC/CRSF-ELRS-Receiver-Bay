@@ -3,46 +3,60 @@
 # CRSF / ELRS Receiver Bay
 
 A reusable **KiCad 8 footprint**, **reference demo board**, and **generated 3D receiver
-body set** for a universal 4-pin CRSF/ELRS receiver dock.
+body set** for a universal 4-pin 2.54 mm pitch male-header CRSF/ELRS receiver dock.
 
-One footprint carries the standard 4-pin JST-GH connector and overlays five popular
-receivers on a shared dock so their union envelope can be checked against a carrier board:
-**TBS Crossfire Nano RX**, **TBS Crossfire Diversity Nano RX**, **RadioMaster RP1 V2**,
-**RadioMaster RP3 V2**, and **RadioMaster RP4TD**. Each body is a separate named node in the
-GLBs, so a web viewer can toggle them individually.
+One footprint carries a simple straight **1x4 2.54 mm pitch through-hole male pin header**
+and overlays five popular receivers on a shared dock so their union envelope can be checked
+against a carrier board: **TBS Crossfire Nano RX**, **TBS Crossfire Diversity Nano RX**,
+**RadioMaster RP1 V2**, **RadioMaster RP3 V2**, and **RadioMaster RP4TD**. Each body and the
+header are separate named nodes in the GLBs, so a web viewer can toggle them individually.
+Every receiver snapshot includes the 1x4 header.
+
+### ? [Open the live interactive 3D viewer](https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/)
+
+<a href="https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/"><img src="docs/images/viewer-reference-board.png" alt="Interactive CRSF/ELRS receiver bay viewer with the optional KiCad reference board turned on" width="100%"></a>
+
+*The viewer runs directly in your browser (GitHub Pages from `docs/index.html`; GitHub
+READMEs cannot execute embedded JavaScript themselves). Toggle the 1x4 header, each receiver
+body, and **?KiCad reference board & footprint?** to see the 42 x 50 mm demo PCB, the J8 PTH
+pads under the header, pin-1 tick and courtyard outline. The same self-contained file is in
+[`exports/receiver-bay-viewer.html`](exports/receiver-bay-viewer.html) for offline use.*
 
 ![CRSF/ELRS receiver bodies and dock overlay](docs/images/receiver-bodies.png)
 
 ## Quick start
 
 - **KiCad:** open `CRSF-ELRS-Receiver-Bay.kicad_pcb` (or the project
-  `CRSF-ELRS-Receiver-Bay.kicad_pro`) in KiCad 8 and press `Alt+3` to view the docked bodies.
-  The demo board is a 42 x 50 mm, 2-layer, unrouted reference coupon with J8 and four M3
-  mounting holes.
+  `CRSF-ELRS-Receiver-Bay.kicad_pro`) in KiCad 8 and press `Alt+3` to view the docked header
+  and bodies. The demo board is a 42 x 50 mm, 2-layer, unrouted reference coupon with J8 and
+  four M3 mounting holes.
 - **Browser:** open `exports/receiver-bay-viewer.html` — self-contained, no server or network
-  needed. Toggle each receiver body or show all five together.
-- **Standalone overlay GLB:** `models/receiver-bodies.glb` (five named top-level nodes, all
-  docked).
-- **Full board GLB export:** `exports/demo-board.glb` (demo board + connector + five named
-  receiver bodies).
+  needed. Toggle the 1x4 header or each receiver body, or show all five together.
+- **Standalone overlay GLB:** `models/receiver-bodies.glb` (header + five named receiver
+  nodes, all docked).
+- **Full demo-board GLB export:** `exports/demo-board.glb`.
+- **Individual snapshots:** each `models/<receiver>.glb` contains the 1x4 header plus that one
+  receiver, so every single-body view shows the header too.
 
 ## Connector and pinout
 
-The footprint uses the JST GH `SM04B-GHS-TB(LF)(SN)` 1.25 mm side-entry SMT connector
-(LCSC [C189895](https://www.lcsc.com/product-detail/C189895.html)) with the official JST GH
-land pattern:
+The dock is a generic **1x4, 2.54 mm pitch, straight through-hole male pin header** — the
+common 0.1-inch header soldered directly to the board. It is **not** a JST-GH/JST-SH
+connector. The footprint uses four plated through-hole pads at x = −3.81, −1.27, +1.27,
++3.81 mm on the pin row, 1.7 mm pads with 1.0 mm drills, pin 1 rectangular.
 
-| Dock pin | Receiver-side name | RadioMaster RP1 / RP3 / RP4TD pad | TBS Crossfire Nano / Diversity pad | Carrier connection |
-|---|---|---|---|---|
-| 1 | RX | RX (data into receiver) | CH2 (CRSF RX) | carrier UART TX (`CRSF_TX`) |
-| 2 | TX | TX (data out of receiver) | CH1 (CRSF TX) | carrier UART RX (`CRSF_RX`) |
-| 3 | 5V | 5V | 5V IN | protected 5 V rail |
-| 4 | GND | GND | GND | ground |
+| Pin | Header position | Receiver-side name | RadioMaster RP1 / RP3 / RP4TD pad | TBS Crossfire Nano / Diversity pad | Carrier connection |
+|---|---|---|---|---|---|
+| 1 | −3.81 mm (square pad) | RX | RX (data into receiver) | CH2 (CRSF RX) | carrier UART TX (`CRSF_TX`) |
+| 2 | −1.27 mm | TX | TX (data out of receiver) | CH1 (CRSF TX) | carrier UART RX (`CRSF_RX`) |
+| 3 | +1.27 mm | 5V | 5V | 5V IN | protected 5 V rail |
+| 4 | +3.81 mm | GND | GND | GND | ground |
 
-The dock pads are named from the **receiver's** point of view. The receivers themselves
-have solder pads, not a fitted JST-GH socket; connect them with a 4-wire JST-GH pigtail or
-soldered wires. There is no single standard carrier-net naming across flight controllers —
-adapt pin 1/pin 2 to your UART TX/RX and make sure TX and RX are crossed.
+The header pins are named from the **receiver's** point of view. A 4-pin female jumper
+cable plugs down onto the header and its free ends solder to the receiver pads (none of the
+five receivers has a fitted 0.1-inch header). There is no single standard carrier-net naming
+across flight controllers — connect header pin 1 (receiver RX) to your UART TX and pin 2
+(receiver TX) to your UART RX, plus 5 V and ground.
 
 ## Receiver envelopes
 
@@ -54,36 +68,42 @@ adapt pin 1/pin 2 to your UART TX/RX and make sure TX and RX are crossed.
 | RadioMaster RP3 V2 | 13.0 x 22.0 x 4.0 | 2x U.FL | published 22 x 13 x 4 mm |
 | RadioMaster RP4TD | 16.3 x 23.7 x 4.0 | 2x U.FL | published 23.7 x 16.3 x 4.0 mm |
 
-The 3D bodies are **independent models generated by `tools/generate_receivers.py`** from
-those published dimensions, pad layouts and public product photographs. They are for
-mechanical clearance, visual identification and viewer demonstration — not copper-accurate
-PCBAs or manufacturer-certified drawings. Physical samples should be checked before tooling.
+The 3D bodies and the header are **independent first-party models generated by
+`tools/generate_receivers.py`** from published dimensions, pad layouts and public product
+photographs. They are for mechanical clearance, visual identification and viewer
+demonstration — not copper-accurate PCBAs or manufacturer-certified drawings. Physical
+samples should be checked before tooling.
+
+Header model: 4 gold 0.64 mm square pins on 2.54 mm pitch, black 10.16 x 2.5 mm insulator,
+pins 8.5 mm above the PCB and 3.0 mm solder tails below it.
 
 ## Footprint and dock geometry
 
 `CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod`:
 
-- 4 signal pads + 2 solder tabs at the JST GH positions; pin 1 at local −X when the opening
-  faces +Y.
-- Origin at the connector centre. Connector opening faces local **+Y**; receiver bodies
-  extend towards **−Y**. Every CRSF pad edge sits 2.4 mm behind the connector origin on a
-  common dock line.
+- 4 PTH pads for the 1x4 2.54 mm header; pin 1 at local −X, square pad; pins 2–4 oval.
+- Origin at the pin-row centre. Pin row along local X at y = 0; header insulator spans
+  x ±5.08 mm, y ±1.25 mm; receiver bodies extend towards local **−Y**. Every receiver's
+  CRSF pad edge sits 2.4 mm behind the header pin row on a common dock line.
 - Body union: local x ±9.0 mm, y −26.4..−2.4 mm (18 x 24 mm).
-- Mating-plug/cable zone: local y +2.45..+10.0 mm (7.55 mm beyond the opening).
-- Courtyard: x ±9.25 mm, y −26.65..+10.0 mm (18.5 x 36.65 mm).
-- Six 3D model entries: KiCad's official JST GH connector STEP (via
-  `${KICAD8_3DMODEL_DIR}`) + the five receiver STEP bodies (via
-  `${KIPRJMOD}/models/<slug>.step`).
+- Header handling zone: local y reaches +4.0 mm on the pin-row side (2.75 mm beyond the
+  insulator).
+- Courtyard: x ±9.25 mm, y −26.65..+4.0 mm (**18.5 x 30.65 mm**).
+- Six 3D model entries, all first-party: the 1x4 header STEP + the five receiver STEP
+  bodies. All are referenced as `${KIPRJMOD}/models/<slug>.step`.
 
 To use the footprint on your own carrier board:
 
 1. Copy `CRSF_ELRS_Receiver_Bay.kicad_mod` into your project footprint library (or add this
    repo's `.pretty` folder to your `fp-lib-table`).
-2. Copy `models/*.step` into a `models/` folder at your project root (`${KIPRJMOD}`), or
-   change the `${KIPRJMOD}/models/` prefix in the footprint's model entries to wherever you
-   keep them.
-3. Place the footprint on top or bottom (flip/rotate as needed), reserve the full courtyard
-   including the plug zone, and connect pins 1–4 to your UART, 5 V and ground.
+2. Copy the model STEP files from `models/` (the header + whichever receiver bodies you
+   want) into a `models/` folder at your project root (`${KIPRJMOD}`), or change the
+   `${KIPRJMOD}/models/` prefix in the footprint's model entries to wherever you keep them.
+   The footprint expects all six files; delete unused receiver model entries if you copy
+   only a subset.
+3. Place the footprint on top or bottom (flip/rotate as needed), reserve the full courtyard,
+   and connect pins 1–4 to your UART, 5 V and ground. The straight male header accepts a
+   4-pin female jumper housing from above.
 
 See [`docs/receiver-bay.md`](docs/receiver-bay.md) for the full integration guide, including
 the reference CM5 AIO V1 placement and clearances.
@@ -91,10 +111,10 @@ the reference CM5 AIO V1 placement and clearances.
 ## Validation
 
 Demo board: **0 DRC violations, 0 unconnected pads, 0 footprint errors**
-(`reports/demo-drc.rpt`). `tools/check_footprint.py` passes all 40 footprint/model/demo checks
-(`reports/validation.json`): pad positions, six model entries, model offsets, courtyard
-extents, STEP/GLB presence, GLB node names, envelope dimensions and demo-board clearance to
-the board edge and all four M3 holes.
+(`reports/demo-drc.rpt`). `tools/check_footprint.py` passes all checks
+(`reports/validation.json`): pad positions/types/drills, six model entries, model offsets,
+courtyard extents, header and receiver STEP/GLB presence, per-receiver GLB header nodes,
+envelope dimensions, and demo-board clearance to the board edge and all four M3 holes.
 
 ```powershell
 & 'C:\Program Files\KiCad\8.0\bin\kicad-cli.exe' pcb drc --output reports\demo-drc.rpt CRSF-ELRS-Receiver-Bay.kicad_pcb
@@ -103,16 +123,22 @@ the board edge and all four M3 holes.
 
 ## GLB nodes and colors
 
+- Reference board (`models/reference-board.glb`): top-level nodes `reference_board_pcb`,
+  `reference_board_holes`, `reference_footprint_pads`, `reference_footprint_courtyard`,
+  `reference_footprint_silkscreen` (`ReferenceBoard` wrapper).
 - Standalone overlay (`models/receiver-bodies.glb`): top-level nodes
-  `tbs_crossfire_nano_rx`, `tbs_crossfire_diversity_nano_rx`, `radiomaster_rp1_v2`,
-  `radiomaster_rp3_v2`, `radiomaster_rp4td`.
+  `pin_header_1x04_2.54mm_male_vertical`, `tbs_crossfire_nano_rx`,
+  `tbs_crossfire_diversity_nano_rx`, `radiomaster_rp1_v2`, `radiomaster_rp3_v2`,
+  `radiomaster_rp4td`.
+- Per-receiver snapshot GLBs (`models/<receiver>.glb`): the header node plus that receiver.
 - Board exports (`exports/demo-board.glb`, and carrier boards using reference J8):
-  `J8__connector_JST_GH_4P`, `J8__rx_tbs_crossfire_nano_rx`,
+  `J8__pin_header_1x04_2.54mm_male_vertical`, `J8__rx_tbs_crossfire_nano_rx`,
   `J8__rx_tbs_crossfire_diversity_nano_rx`, `J8__rx_radiomaster_rp1_v2`,
   `J8__rx_radiomaster_rp3_v2`, `J8__rx_radiomaster_rp4td`.
 - KiCad drops STEP colours of generated bodies on GLB export. `tools/recolor_glb.py`
-  restores them from `models/color_manifest.json`, and `tools/name_rx_glb_nodes.py`
-  assigns the readable node names. Re-run both after every board GLB export (see docs).
+  restores them from `models/color_manifest.json` (header first, then five receivers), and
+  `tools/name_rx_glb_nodes.py` assigns the readable node names. Re-run both after every
+  board GLB export (see docs).
 
 ## Repository layout
 
@@ -120,11 +146,11 @@ the board edge and all four M3 holes.
 CRSF-ELRS-Receiver-Bay/
 ├─ CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod  composite KiCad footprint
 ├─ CRSF-ELRS-Receiver-Bay.kicad_pcb / .kicad_pro / fp-lib-table    42 x 50 mm demo project
-├─ models/                                                       STEP + GLB bodies, overlay GLB, catalog, color manifest
-├─ exports/receiver-bay-viewer.html                              self-contained WebGL body viewer
-├─ exports/demo-board.glb                                        demo-board GLB with named receiver nodes
+├─ models/                                                       1x4 header + five receiver STEP/GLB bodies, overlay GLB, catalog, color manifest
+├─ exports/receiver-bay-viewer.html                              self-contained WebGL viewer
+├─ exports/demo-board.glb                                        demo-board GLB with named header/receiver nodes
 ├─ docs/receiver-bay.md, docs/licensing-assessment.md            integration guide + licensing assessment
-├─ docs/images/receiver-bodies.png                               lineup/overlay figure
+├─ docs/images/receiver-bodies.png                               lineup/overlay figure (header in every cell)
 ├─ tools/                                                        generators, GLB post-processors, validator, preview
 ├─ reports/                                                      demo DRC report + validation JSON
 ├─ LICENSE, LICENSES/, NOTICE, THIRD_PARTY_NOTICES.md            license texts and notices
@@ -135,11 +161,12 @@ Key tools (run with a suitable Python as noted in the docstrings):
 
 | Tool | Purpose |
 |---|---|
-| `tools/generate_receivers.py` | Build all STEP bodies, standalone GLBs, catalog, colour manifest, and the `.kicad_mod` (needs `build123d`, `pygltflib`; isolated env recommended) |
+| `tools/generate_receivers.py` | Build the 1x4 header + five receiver STEP/GLB bodies, overlay GLBs, catalog, colour manifest and the `.kicad_mod` (needs `build123d`, `pygltflib`; isolated env recommended) |
+| `tools/generate_reference_board.py` | Build `models/reference-board.glb` for the viewer's reference-board toggle (numpy + pygltflib) |
 | `tools/generate_demo_board.py` | Build the 42 x 50 mm demo `.kicad_pcb` (KiCad Python + `pcbnew`) |
 | `tools/recolor_glb.py`, `tools/name_rx_glb_nodes.py` | Restore generated-body colours and assign readable node names in a KiCad-exported board GLB |
-| `tools/check_footprint.py` | Validate pads, model entries/offsets, envelopes, GLB nodes and demo clearance (KiCad Python) |
-| `tools/make_receiver_viewer.py` | Rebuild the self-contained browser viewer |
+| `tools/check_footprint.py` | Validate pads, header/model entries/offsets, envelopes, GLB nodes and demo clearance (KiCad Python) |
+| `tools/make_receiver_viewer.py` | Rebuild the self-contained browser viewer (writes `exports/receiver-bay-viewer.html` and `docs/index.html`) |
 | `tools/render_receiver_preview.py` | Rebuild the lineup figure |
 | `tools/step_builder.py`, `tools/glb_render.py` | Local coloured-XCAF STEP writer and small GLB rasterizer |
 
@@ -149,15 +176,16 @@ The design is used in
 [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1)
 as bottom-side **J8** at (u, v) = (90.0, 48.4) mm, rotated 180 deg. Its union body
 (u 81..99, v 22..46 mm) clears the 60 x 60 x 10 mm heatsink by 0.68 mm courtyard gap, the
-MH2 stack hole by 3.10 mm and the MH4 stack hole by 11.45 mm. On CM5 AIO V1 the optional
+MH2 stack hole by 3.10 mm and the MH4 stack hole by 16.0 mm. On CM5 AIO V1 the optional
 Adafruit BNO085 breakout (DNP, THT underside pins) must not be populated with the bay; the
 default direct-pop BNO086 is on the top side and is unaffected.
 
 ## Regeneration (quick reference)
 
 ```powershell
-# 1. Models, footprint, manifest (isolated env; see docs for fresh venv)
+# 1. Header + receiver models, footprint, color manifest (isolated env; see docs for fresh venv)
 & "$env:TEMP\b123d-venv\Scripts\python.exe" tools\generate_receivers.py
+python tools\generate_reference_board.py
 python tools\make_receiver_viewer.py
 python tools\render_receiver_preview.py
 # 2. Demo board + checks
@@ -178,11 +206,11 @@ This is a mixed-license, first-party open-source project. The component map:
 
 | Area | License | Notes |
 |---|---|---|
-| Footprint, demo KiCad project, STEP/GLB models, catalog/clearance/validation data (`CRSF-ELRS-Receiver-Bay.pretty/`, `*.kicad_*`, `fp-lib-table`, `models/`, `exports/demo-board.glb`, `reports/`) | **CERN-OHL-S-2.0** | Primary license in `LICENSE` / `LICENSES/CERN-OHL-S-2.0.txt`; strongly reciprocal hardware license; commercial manufacture and sale permitted |
-| Tools (`tools/`) and viewer code (`exports/receiver-bay-viewer.html`) | **GPL-3.0-only** | `LICENSES/GPL-3.0-only.txt`; embedded GLB in the viewer remains CERN-OHL-S-2.0 |
-| Documentation, README, policy docs, renders (`docs/`, `docs/images/`, root policy markdown) | **CC-BY-SA-4.0** | `LICENSES/CC-BY-SA-4.0.txt`; underlying hardware in renders remains CERN-OHL-S-2.0 |
+| Footprint, demo KiCad project, STEP/GLB models (including the 1x4 header), catalog/clearance/validation data (`CRSF-ELRS-Receiver-Bay.pretty/`, `*.kicad_*`, `fp-lib-table`, `models/`, `exports/demo-board.glb`, `reports/`) | **CERN-OHL-S-2.0** | Primary license in `LICENSE` / `LICENSES/CERN-OHL-S-2.0.txt`; strongly reciprocal hardware license; commercial manufacture and sale permitted |
+| Tools (`tools/`) and viewer code (`exports/receiver-bay-viewer.html`, `docs/index.html`) | **GPL-3.0-only** | `LICENSES/GPL-3.0-only.txt`; embedded GLBs in the viewer remain CERN-OHL-S-2.0 |
+| Documentation, README, policy docs, renders (`docs/`, `docs/images/`, root policy markdown; except `docs/index.html`) | **CC-BY-SA-4.0** | `LICENSES/CC-BY-SA-4.0.txt`; underlying hardware in renders remains CERN-OHL-S-2.0 |
 | Fortney Manufacturing LLC and CRSF/ELRS Receiver Bay names/logos | **All rights reserved** | `TRADEMARKS.md` |
-| Third-party material (KiCad JST connector model, KiCad mounting-hole footprints, JST/LCSC part data, TBS/RadioMaster names and product designs) | **Their own terms** | `THIRD_PARTY_NOTICES.md`; not relicensed |
+| Third-party material (KiCad mounting-hole footprints loaded at runtime for the demo, TBS/RadioMaster names and product designs) | **Their own terms** | `THIRD_PARTY_NOTICES.md`; not relicensed |
 
 - **Commercial use:** CERN-OHL-S-2.0 already permits commercial manufacture and sale of
   covered hardware; modifications to covered designs must stay available under
@@ -196,6 +224,6 @@ This is a mixed-license, first-party open-source project. The component map:
 - **Notices:** full attribution is in [`NOTICE`](NOTICE) and
   [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
-TBS, Team BlackSheep, Crossfire, RadioMaster, ExpressLRS, ELRS, JST and KiCad are trademarks
-of their respective owners and are used here for identification only; no affiliation or
-endorsement is implied.
+TBS, Team BlackSheep, Crossfire, RadioMaster, ExpressLRS, ELRS, KiCad and any other names are
+trademarks of their respective owners and are used here for identification only; no
+affiliation or endorsement is implied.

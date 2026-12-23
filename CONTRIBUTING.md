@@ -28,12 +28,12 @@ This is a mixed-license repository; see `README.md` ("Licensing"), `NOTICE`,
 
 | Area | License | Notes |
 |---|---|---|
-| `CRSF-ELRS-Receiver-Bay.pretty/` footprint, demo KiCad project (`*.kicad_*`, `fp-lib-table`), `models/*.step`, `models/*.glb`, `exports/demo-board.glb`, `reports/` | CERN-OHL-S-2.0 | Reciprocal hardware license |
+| `CRSF-ELRS-Receiver-Bay.pretty/` footprint, demo KiCad project (`*.kicad_*`, `fp-lib-table`), `models/*.step`, `models/*.glb` (including `reference-board.glb`), `exports/demo-board.glb`, `reports/` | CERN-OHL-S-2.0 | Reciprocal hardware license |
 | `tools/` | GPL-3.0-only | Python generators, renderers, GLB post-processors, validators |
-| `exports/receiver-bay-viewer.html` | GPL-3.0-only (code); embedded GLB is CERN-OHL-S-2.0 | Self-contained viewer; embedded hardware model keeps its hardware license |
+| `exports/receiver-bay-viewer.html`, `docs/index.html` | GPL-3.0-only (code); embedded GLBs are CERN-OHL-S-2.0 | Self-contained viewer and GitHub Pages copy; embedded hardware models keep their hardware license |
 | `docs/`, `README.md`, policy documents, `docs/images/` | CC-BY-SA-4.0 | Documentation; renders' underlying hardware remains CERN-OHL-S-2.0 |
 | Branding, logos, project names | All rights reserved | See `TRADEMARKS.md` |
-| Third-party names, KiCad/JST material | Their own terms | See `THIRD_PARTY_NOTICES.md`; do not relicense |
+| Third-party names, KiCad mounting-hole footprints | Their own terms | See `THIRD_PARTY_NOTICES.md`; do not relicense |
 
 Add `SPDX-License-Identifier` headers to new source files (`GPL-3.0-only` for tools,
 `CERN-OHL-S-2.0` for hardware/CAD where the format permits, `CC-BY-SA-4.0` for documentation)
@@ -44,15 +44,16 @@ and register new files in the license map.
 - Standalone **KiCad 8** footprint library and demo project; no Fusion 360 dependency.
   Mechanical receiver bodies are generated with `tools/generate_receivers.py`; do not add
   opaque vendor CAD binaries without documented source and redistribution permission.
-- Preserve third-party notices. Do not remove the KiCad JST connector model attribution or
+- Preserve third-party notices. Do not remove the KiCad mounting-hole attribution or
   third-party trademark acknowledgements. Record any new third-party CAD, code or images in
   `THIRD_PARTY_NOTICES.md` with source and license before submitting.
 - Keep the generator reproducible: after editing models/footprint, rerun
   `tools/generate_receivers.py`, regenerate the demo board, and keep
   `reports/demo-drc.rpt` at **0 violations** and `tools/check_footprint.py` passing.
-- The dock pinout is **1 RX, 2 TX, 3 5V, 4 GND** on the JST-GH connector (receiver-side
-  names). Pinout changes require updating the footprint, schematic/symbol if present, README,
-  `docs/receiver-bay.md` and the demo silkscreen together.
+- The dock is a straight through-hole **1x4 2.54 mm pitch male pin header** (not JST-GH),
+  with pinout **1 RX, 2 TX, 3 5V, 4 GND** (receiver-side names). Pinout or header changes
+  require updating the footprint, catalog, README, `docs/receiver-bay.md` and the demo
+  silkscreen together.
 - Receiver bodies are compatibility/clearance approximations. If adding a model, use
   published dimensions and your own geometry; do not copy manufacturer CAD or photographs
   into the repository.

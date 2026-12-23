@@ -31,10 +31,10 @@ for parties who cannot or do not want to comply with their obligations.
 Third-party material listed in `THIRD_PARTY_NOTICES.md` is **not** owned or licensable by
 Fortney Manufacturing LLC and cannot be included in a commercial license:
 
-- KiCad library footprint land-pattern data, the KiCad mounting-hole footprint and the
-  official JST GH connector STEP model (CC-BY-SA-4.0; the connector model is loaded from the
-  user's KiCad installation and only referenced here);
-- JST connector part data, JST or other manufacturer trademarks;
+- KiCad mounting-hole footprints loaded by name for the demo board (CC-BY-SA-4.0; not
+  redistributed here); the generic 1x4 2.54 mm header dimensions are standard/factual
+  geometry and the generated header model is first-party;
+- third-party manufacturer names and trademarks;
 - third-party receiver product names, trademarks, product designs and any design,
   patent, trademark or trade-dress rights in the real TBS / Team BlackSheep / Crossfire or
   RadioMaster products. The receiver models here are Fortney-authored compatibility

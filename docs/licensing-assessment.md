@@ -13,8 +13,8 @@ assessment, not legal advice; items marked **owner decision** require owner/lega
   commits are by the company's GitHub account (`jon-fortneyengineering`). No external
   contributors or community history are recorded.
 - **Purpose:** reusable KiCad footprint and mechanical/3D compatibility set for a 4-pin
-  JST-GH CRSF/ELRS receiver bay, with a small reference demo board, generated receiver body
-  models, a browser viewer and build/validation tools.
+  2.54 mm pitch male-header CRSF/ELRS receiver bay, with a small reference demo board,
+  generated 1x4 header and receiver body models, a browser viewer and build/validation tools.
 - **Relationship to CM5 AIO V1:** the work was originally developed for and integrated into
   `FortneyManufacturingLLC/CM5-AIO-V1` (J8). This repository extracts the receiver-bay
   work as a standalone first-party library. CM5 AIO V1 keeps its own licensing map; the
@@ -29,17 +29,17 @@ assessment, not legal advice; items marked **owner decision** require owner/lega
 
 | Material | Paths | Author / source | Recommended license |
 |---|---|---|---|
-| KiCad footprint | `CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod` | Fortney Manufacturing LLC (`tools/generate_receivers.py`) | **CERN-OHL-S-2.0** |
+| KiCad footprint | `CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod` | Fortney Manufacturing LLC (`tools/generate_receivers.py`); standard 1x4 2.54 mm header geometry | **CERN-OHL-S-2.0** |
 | Demo KiCad board/project | `CRSF-ELRS-Receiver-Bay.kicad_pcb`, `.kicad_pro`, `fp-lib-table` | Fortney Manufacturing LLC (`tools/generate_demo_board.py`) | **CERN-OHL-S-2.0** |
-| Receiver body CAD/3D | `models/*.step`, `models/*.glb`, `models/receiver_catalog.json`, `models/color_manifest.json`, `exports/demo-board.glb` | Fortney Manufacturing LLC; original geometry generated from public dimensions/manuals/photos | **CERN-OHL-S-2.0** |
-| Standalone overlay GLB | `models/receiver-bodies.glb` | Fortney Manufacturing LLC | **CERN-OHL-S-2.0** |
+| Header CAD/3D | `models/pin_header_1x04_2.54mm_male_vertical.step`, `.glb` | Fortney Manufacturing LLC; original geometry of a generic straight 1x4 2.54 mm header | **CERN-OHL-S-2.0** |
+| Receiver body CAD/3D | `models/<receiver>.step`, `.glb`, `models/receiver_catalog.json`, `models/color_manifest.json`, `exports/demo-board.glb` | Fortney Manufacturing LLC; original geometry generated from public dimensions/manuals/photos | **CERN-OHL-S-2.0** |
+| Standalone/per-body/reference GLBs | `models/receiver-bodies.glb`, `models/<slug>.glb`, `models/reference-board.glb` | Fortney Manufacturing LLC (`tools/generate_receivers.py`, `tools/generate_reference_board.py`) | **CERN-OHL-S-2.0** |
 | Validation/DRC reports | `reports/` | Generated facts from the project | CERN-OHL-S-2.0 (hardware data) |
 | Tools/generators/renderers/validators | `tools/*.py` | Fortney Manufacturing LLC | **GPL-3.0-only** |
-| Browser viewer | `exports/receiver-bay-viewer.html` | Fortney-authored WebGL code embedding `models/receiver-bodies.glb` | **GPL-3.0-only** (code); embedded GLB remains **CERN-OHL-S-2.0** |
+| Browser viewer | `exports/receiver-bay-viewer.html`, `docs/index.html` (GitHub Pages copy) | Fortney-authored WebGL code embedding `models/receiver-bodies.glb` and `models/reference-board.glb` | **GPL-3.0-only** (code); embedded GLBs remain **CERN-OHL-S-2.0** |
 | Documentation and renders | `README.md`, `docs/**`, policy docs, `docs/images/**` | Fortney Manufacturing LLC | **CC-BY-SA-4.0** |
 | Brand assets | project/company names, logos | Fortney Manufacturing LLC | **All rights reserved** (`TRADEMARKS.md`) |
-| KiCad JST GH connector model | referenced at runtime via `${KICAD8_3DMODEL_DIR}/Connector_JST.3dshapes/...step`; not copied into the repo | KiCad contributors | **CC-BY-SA-4.0** with KiCad library exception; third-party, not relicensed; mesh included in `exports/demo-board.glb` |
-| KiCad mounting-hole footprints | loaded by name for demo board; not copied | KiCad contributors | CC-BY-SA-4.0 with library exception |
+| KiCad mounting-hole footprints | Demo board loads `MountingHole:MountingHole_3.2mm_M3` by name from the user's installed KiCad library; not copied | KiCad contributors | CC-BY-SA-4.0 with library exception; third-party, not relicensed |
 | Receiver product names / shapes / trademarks | model names and shapes depict TBS Crossfire and RadioMaster receivers | Fortney-authored models; real product names/designs belong to the respective manufacturers | Names/designs are third-party; see `THIRD_PARTY_NOTICES.md`; not relicensed by Fortney |
 
 ## 3. Recommended licensing strategy
@@ -47,25 +47,26 @@ assessment, not legal advice; items marked **owner decision** require owner/lega
 **Mixed open-source licensing, matching the policy's preferred starting points for new
 first-party projects:**
 
-1. **Hardware/CAD** (footprint, demo board, STEP/GLB bodies, catalog/clearance data):
-   **CERN-OHL-S-2.0** as the primary license (`LICENSE`). It permits commercial manufacture
-   and sale, requires modified covered designs/source to remain available under
-   CERN-OHL-S-2.0, and preserves the possibility of alternative commercial licensing by the
-   rights holder. `models/receiver-bodies.glb`, the demo board and footprint are the core
-   reusable technology.
+1. **Hardware/CAD** (footprint, demo board, 1x4 header and receiver STEP/GLB bodies,
+   catalog/clearance data): **CERN-OHL-S-2.0** as the primary license (`LICENSE`). It permits
+   commercial manufacture and sale, requires modified covered designs/source to remain
+   available under CERN-OHL-S-2.0, and preserves the possibility of alternative commercial
+   licensing by the rights holder. `models/receiver-bodies.glb`, the demo board and footprint
+   are the core reusable technology.
 2. **Tools** (`tools/`): **GPL-3.0-only**. Standalone build/viewer/validation software fits
    the policy's standalone-software default. No third-party code was copied into `tools/`;
    the local `glb_render.py`/`step_builder.py` helpers are adapted from Fortney's own CM5
    AIO V1 tools.
 3. **Documentation and renders** (`docs/`, README, policy documents, images):
    **CC-BY-SA-4.0**. Underlying hardware in renders remains CERN-OHL-S-2.0.
-4. **Viewer HTML:** GPL-3.0-only for the software; the embedded model is CERN-OHL-S-2.0.
-   This component-specific split is stated in `NOTICE` and `CONTRIBUTING.md`.
+4. **Viewer HTML:** GPL-3.0-only for the software; the embedded receiver and reference-board
+   models are CERN-OHL-S-2.0. This component-specific split is stated in `NOTICE` and
+   `CONTRIBUTING.md`. `docs/index.html` is the GitHub Pages copy of the viewer.
 5. **Trademarks/branding:** all rights reserved, with a separate `TRADEMARKS.md`.
 
 ## 4. Rationale and expected community benefits
 
-- CERN-OHL-S-2.0 keeps the footprint and generated receiver models open for reuse,
+- CERN-OHL-S-2.0 keeps the footprint and generated header/receiver models open for reuse,
   modification, manufacturing and commercial sale while preventing a proprietary
   repackaging of the core CAD without reciprocity.
 - GPL-3.0-only on the generators keeps the source-to-CAD pipeline reproducible and open.
@@ -76,18 +77,20 @@ first-party projects:**
 
 ## 5. Third-party dependencies and compatibility
 
-- **No vendor CAD, manuals, firmware or photographs are redistributed.** Receiver geometry
-  is original Fortney-authored code built from published envelope facts (length, width,
-  thickness, connector locations) and visual observation of public product photographs.
-- **KiCad CC-BY-SA-4.0:** connector STEP and mounting-hole footprints are used at runtime
-  from the user's KiCad installation. `exports/demo-board.glb` includes a mesh of the
-  connector STEP; that mesh remains CC-BY-SA-4.0 and is attributed. The footprint's pad
-  layout matches JST's published recommended layout (functional/factual geometry).
-  Compatible with an open repository; not offered for commercial relicensing.
+- **No vendor CAD, manuals, firmware or photographs are redistributed.** The 1x4 2.54 mm
+  header model and footprint are authored by Fortney's generator from standard 0.1-inch
+  header dimensions and a generic PTH land pattern; receiver geometry is original
+  Fortney-authored code built from published envelope facts (length, width, thickness,
+  connector locations) and visual observation of public product photographs.
+- **No third-party connector model is required.** The footprint and generated GLBs are
+  self-contained; the earlier JST-GH connector dependency was removed after connector review.
+- **KiCad CC-BY-SA-4.0:** only the KiCad mounting-hole footprints (`MH1`-`MH4`) are loaded by
+  name from the user's installed library for the demo board; they are not copied into the
+  repository. No third-party CAD is embedded in the shipped GLBs.
 - **Third-party product design/trademark rights (owner decision):** the models depict real
   TBS and RadioMaster products for fit/clearance checking. Their names and likely product
   configurations/designs are third-party rights. The repository does not grant rights to
-  real products and requires no endorsement claim. Owner may still prefer to confirm
+  real products and requires no endorsement claim. The owner may still prefer to confirm
   comfort with publishing/linking the generated likenesses under CERN-OHL-S-2.0, especially
   for alternative commercial licensing.
 - **Tools not bundled:** build123d/OCP (Apache-2.0 / OCCT LGPL), numpy (BSD), Pillow (HPND),
@@ -99,8 +102,8 @@ first-party projects:**
 ## 6. Extensibility, plugins and independent development
 
 There is no software plugin API or runtime platform in this repository. Hardware
-interoperability is provided by the documented footprint/pinout and standard JST-GH
-connector: independent developers can build compatible carrier boards, enclosures,
+interoperability is provided by the documented footprint/pinout and standard 1x4 2.54 mm
+male header: independent developers can build compatible carrier boards, enclosures,
 alternative receiver models or their own tools without licensing obligations beyond those
 attached to any copied CERN-OHL-S-2.0 files. Alternative permissively licensed SDKs are not
 needed here.
@@ -108,10 +111,11 @@ needed here.
 ## 7. Alternative commercial licensing eligibility and limitations
 
 - **Eligible (subject to confirmed ownership):** Fortney-authored footprint, demo board,
-  generated receiver body geometry, catalog/clearance data, tools and documentation.
-- **Not eligible / carve-outs:** KiCad connector model and mounting-hole footprints
-  (CC-BY-SA-4.0); JST connector part design/trademarks; TBS/RadioMaster product designs,
-  names and trademarks; any other third-party material.
+  generated 1x4 header model, generated receiver body geometry, catalog/clearance data,
+  tools and documentation.
+- **Not eligible / carve-outs:** KiCad mounting-hole footprints (CC-BY-SA-4.0, not
+  redistributed); generic 1x4 header dimensions are standard/factual geometry; TBS and
+  RadioMaster product designs, names and trademarks; any other third-party material.
 - **CLA:** no approved CLA is published yet. Until the owner/legal approves one, external
   contributions are deferred and commercial licensing can cover only material authored by
   Fortney Manufacturing LLC (see `COMMERCIAL_LICENSING.md`, `CONTRIBUTING.md`).

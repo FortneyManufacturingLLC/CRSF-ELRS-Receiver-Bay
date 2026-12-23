@@ -8,12 +8,13 @@ README.md for the component-by-component map.
 
 First-party material (owned or controlled by Fortney Manufacturing LLC):
   - Hardware designs - KiCad footprint (CRSF-ELRS-Receiver-Bay.pretty/), demo KiCad board
-    project, project library table, generator outputs under models/ (receiver bodies as
-    STEP and GLB, standalone overlay GLB, receiver catalog, colour manifest), clearance
-    and validation reports, and generator source that defines the hardware geometry:
+    project, project library table, generator outputs under models/ (the 1x4 2.54 mm male
+    pin header, five receiver bodies in STEP and GLB, standalone/per-body overlay GLBs,
+    reference-board GLB, receiver catalog, colour manifest), clearance and validation
+    reports, and generator source that defines the hardware geometry:
         CERN-OHL-S-2.0  (LICENSE, LICENSES/CERN-OHL-S-2.0.txt)
   - Tools and viewer software - Python generators/renderers/validators under tools/ and the
-    code of exports/receiver-bay-viewer.html:
+    code of exports/receiver-bay-viewer.html and its GitHub Pages copy docs/index.html:
         GPL-3.0-only    (LICENSES/GPL-3.0-only.txt)
   - Documentation - README.md, docs/, docs/images/, this file and the other policy
     documents:
@@ -21,23 +22,22 @@ First-party material (owned or controlled by Fortney Manufacturing LLC):
   - Logos, trademarks and brand assets:
         All rights reserved (TRADEMARKS.md)
 
-Mixed artifacts: exports/receiver-bay-viewer.html embeds the GLB model
-(models/receiver-bodies.glb, CERN-OHL-S-2.0) in a GPL-3.0-only web viewer; the embedded model
-keeps its CERN-OHL-S-2.0 terms.  exports/demo-board.glb is a CERN-OHL-S-2.0 hardware export
-that references/embeds the KiCad JST connector model (see THIRD_PARTY_NOTICES.md).
+Mixed artifacts: exports/receiver-bay-viewer.html and docs/index.html embed the GLB models
+(models/receiver-bodies.glb and models/reference-board.glb, CERN-OHL-S-2.0) in a
+GPL-3.0-only web viewer; the embedded models keep their CERN-OHL-S-2.0 terms.
+exports/demo-board.glb is a CERN-OHL-S-2.0 hardware export.
 
 Third-party material is NOT licensed under the first-party licenses above.  It remains subject
 to its own copyright, license and trademark terms and is listed in THIRD_PARTY_NOTICES.md,
 including:
-  - KiCad 8 standard footprint land-pattern data and the official JST GH SM04B-GHS-TB 3D
-    model (loaded from the user's KiCad installation; not redistributed in this repository);
-  - JST GH connector part data and the JST recommended PCB layout;
+  - KiCad 8 mounting-hole footprints loaded by name at runtime for the demo board only
+    (not copied into this repository);
   - third-party product names and trademarks (TBS / Team BlackSheep, Crossfire, RadioMaster,
-    ExpressLRS / ELRS, JST and others).  The receiver body models are original Fortney-
-    authored geometry generated from public specifications and product photographs; no
-    vendor CAD files, manuals or photographs are redistributed.  The real products' designs
-    remain the property of their respective manufacturers; no affiliation or endorsement is
-    implied.
+    ExpressLRS / ELRS and others).  The 1x4 2.54 mm header and receiver body models are
+    original Fortney-authored geometry generated from standard header dimensions, published
+    specifications and product photographs; no vendor CAD files, manuals or photographs are
+    redistributed.  The real products' designs remain the property of their respective
+    manufacturers; no affiliation or endorsement is implied.
 
 Alternative commercial licensing for eligible first-party technology is described in
 COMMERCIAL_LICENSING.md.  External contributions require a company-approved CLA

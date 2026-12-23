@@ -82,7 +82,7 @@ def main():
     canvas = Image.new("RGB", (cols * W, header + rows * H), (244, 245, 247))
     dr = ImageDraw.Draw(canvas)
     dr.text((26, 16), "CRSF / ELRS receiver bodies - shared dock overlay", font=font(27, True), fill=(32, 38, 48))
-    dr.text((26, 52), "TBS Crossfire Nano RX & Diversity Nano RX | RadioMaster RP1 V2, RP3 V2, RP4TD   -   Fortney Manufacturing LLC   -   CERN-OHL-S-2.0",
+    dr.text((26, 52), "TBS Crossfire Nano RX & Diversity Nano RX | RadioMaster RP1 V2, RP3 V2, RP4TD  -  docked to a 1x4 2.54 mm male header  -  Fortney Manufacturing LLC  -  CERN-OHL-S-2.0",
             font=font(15), fill=(88, 96, 108))
 
     cells = []
@@ -92,7 +92,7 @@ def main():
         cells.append((slug, img, cat["receivers"][slug]["name"], f"{cat['receivers'][slug]['width']} x {cat['receivers'][slug]['length']} x {cat['receivers'][slug]['thickness']} mm  |  {cat['receivers'][slug]['antennas']} antenna" + ("s" if cat["receivers"][slug]["antennas"] > 1 else "")))
     tris, cols_ = load_world_glb(os.path.join(RX_DIR, "receiver-bodies.glb"))
     img, _ = render(tris, cols_, "90,88", W, H, top_margin=6, bg=(244, 245, 247))
-    cells.append(("Overlay", img, "All five bodies docked", "pad edges aligned at the bottom; antennas point up"))
+    cells.append(("Overlay", img, "All five bodies + 1x4 2.54 mm male header", "header on the pad side; pad edges 2.4 mm away; antennas extend away"))
 
     for i, (_slug, img, title, sub) in enumerate(cells):
         x = (i % cols) * W

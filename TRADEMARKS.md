@@ -32,7 +32,7 @@ the applicable copyright and license notices.
 
 All other product names, part numbers, company names and trademarks mentioned in this
 repository — including but not limited to **TBS**, **Team BlackSheep**, **Crossfire**,
-**RadioMaster**, **ExpressLRS**, **ELRS**, **JST**, **Hirose**, **KiCad**, **LCSC**, and any
+**RadioMaster**, **ExpressLRS**, **ELRS**, **KiCad**, and any
 receiver or connector manufacturer names — are the property of their respective owners and
 are used for identification/description only. Their use does not imply endorsement,
 affiliation or certification by those owners. The receiver bodies in `models/` are independent

@@ -1,32 +1,34 @@
 {
   "tool": "tools/check_footprint.py",
   "footprint": "CRSF-ELRS-Receiver-Bay:CRSF_ELRS_Receiver_Bay",
+  "connector": "1x4 2.54 mm pitch straight male pin header, through-hole",
   "courtyard_local_mm": [
     -9.25,
     -26.65,
     9.25,
-    10.0
+    4.0
   ],
   "signal_pads_local_mm": {
     "1": [
-      -1.875,
-      -1.85
+      -3.81,
+      0.0
     ],
     "2": [
-      -0.625,
-      -1.85
+      -1.27,
+      0.0
     ],
     "3": [
-      0.625,
-      -1.85
+      1.27,
+      0.0
     ],
     "4": [
-      1.875,
-      -1.85
+      3.81,
+      0.0
     ]
   },
   "model_entries": 6,
   "standalone_glb_nodes": [
+    "pin_header_1x04_2.54mm_male_vertical",
     "tbs_crossfire_nano_rx",
     "tbs_crossfire_diversity_nano_rx",
     "radiomaster_rp1_v2",
@@ -49,7 +51,7 @@
       11.75,
       3.35,
       30.25,
-      40.0
+      34.0
     ],
     "board_edge_gap_mm": 3.35,
     "nearest_mounting_hole_gap_mm": 4.65

@@ -3,19 +3,75 @@
   "copyright": "Copyright (c) 2026 Fortney Manufacturing LLC",
   "license": "CERN-OHL-S-2.0",
   "dock": {
-    "connector": "JST GH SM04B-GHS-TB(LF)(SN), 1.25 mm, side entry SMT (LCSC C189895)",
+    "header": "1x4 2.54 mm pitch straight male pin header, through-hole (0.64 mm square pins, 10.16 x 2.5 mm insulator, 8.5 mm above PCB)",
     "dock_pinout": {
       "1": "RX (receiver input -> carrier UART TX / CRSF_TX)",
       "2": "TX (receiver output -> carrier UART RX / CRSF_RX)",
       "3": "5V",
       "4": "GND"
     },
+    "pin1_x_mm": -3.81,
+    "header_pin_xs_mm": [
+      -3.81,
+      -1.27,
+      1.27,
+      3.81
+    ],
+    "header_pin_y_mm": 0.0,
     "dock_gap_mm": 2.4,
-    "plug_cable_zone_mm": 10.0,
+    "header_zone_mm": 4.0,
     "courtyard_margin_mm": 0.25,
     "receiver_union_xy_mm": [
       18.0,
       24.0
+    ],
+    "courtyard_local_mm": [
+      -9.25,
+      -26.65,
+      9.25,
+      4.0
+    ]
+  },
+  "header": {
+    "slug": "pin_header_1x04_2.54mm_male_vertical",
+    "name": "1x4 2.54 mm male pin header",
+    "short": "1x4 2.54 mm header",
+    "manufacturer": "generic straight through-hole header",
+    "kind": "pin_header",
+    "pins": 4,
+    "pitch_mm": 2.54,
+    "pin_section_mm": 0.64,
+    "width": 10.16,
+    "length": 2.5,
+    "thickness": 8.5,
+    "tail_below_pcb_mm": 3.0,
+    "insulator_height_mm": 2.5,
+    "footprint_pad_mm": 1.7,
+    "drill_mm": 1.0,
+    "pads": "1 RX, 2 TX, 3 5V, 4 GND (pin 1 at -X; receiver-side names)",
+    "note": "Straight vertical 1x4 male header; a 4-pin female jumper cable plugs down from above. Pin row along X at footprint y = 0.",
+    "step": "models/pin_header_1x04_2.54mm_male_vertical.step",
+    "glb": "models/pin_header_1x04_2.54mm_male_vertical.glb",
+    "bbox_mm": {
+      "x": [
+        -5.08,
+        5.08
+      ],
+      "y": [
+        -1.25,
+        1.25
+      ],
+      "z": [
+        -3.0,
+        8.5
+      ]
+    },
+    "solids": 17,
+    "pins_x_mm": [
+      -3.81,
+      -1.27,
+      1.27,
+      3.81
     ]
   },
   "receivers": {
@@ -31,6 +87,7 @@
       "connector": "solder pads only (2.54 mm front + 2.0 mm side); U.FL antenna",
       "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
       "step": "models/tbs_crossfire_nano_rx.step",
+      "glb": "models/tbs_crossfire_nano_rx.glb",
       "bbox_mm": {
         "x": [
           -5.5,
@@ -64,6 +121,7 @@
       "connector": "solder pads only (2.54 mm front + 2.0 mm side); 2x U.FL antenna",
       "pads": "CRSF: CH1=TX, CH2=RX, 5V IN, GND (not in RX/TX/5V/GND order)",
       "step": "models/tbs_crossfire_diversity_nano_rx.step",
+      "glb": "models/tbs_crossfire_diversity_nano_rx.glb",
       "bbox_mm": {
         "x": [
           -9.0,
@@ -97,6 +155,7 @@
       "connector": "4 solder pads RX TX 5V G (no fitted connector); U.FL antenna",
       "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
       "step": "models/radiomaster_rp1_v2.step",
+      "glb": "models/radiomaster_rp1_v2.glb",
       "bbox_mm": {
         "x": [
           -5.5,
@@ -130,6 +189,7 @@
       "connector": "4 solder pads R T 5V G (no fitted connector); 2x U.FL antenna",
       "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
       "step": "models/radiomaster_rp3_v2.step",
+      "glb": "models/radiomaster_rp3_v2.glb",
       "bbox_mm": {
         "x": [
           -6.5,
@@ -163,6 +223,7 @@
       "connector": "4 solder pads RX TX 5V GND (no fitted connector); 2x U.FL antenna",
       "pads": "RX, TX, 5V, GND (matches dock pins 1..4)",
       "step": "models/radiomaster_rp4td.step",
+      "glb": "models/radiomaster_rp4td.glb",
       "bbox_mm": {
         "x": [
           -8.15,

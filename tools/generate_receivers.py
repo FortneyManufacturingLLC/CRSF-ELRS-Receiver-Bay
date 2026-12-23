@@ -4,6 +4,10 @@
 
 Outputs
 -------
+* ``models/pin_header_1x04_2.54mm_male_vertical.step``
+    Coloured 3D body of the dock's straight 1x4 2.54 mm male pin header (0.64 mm
+    square pins, 10.16 x 2.5 mm insulator, 8.5 mm above the board).  First-party
+    geometry; no vendor CAD.
 * ``models/<slug>.step``
     Coloured 3D bodies of five popular CRSF/ELRS receivers.  Canonical model
     frame (mm): +X right, +Y antenna end, +Z up; the CRSF pad edge is at
@@ -12,13 +16,15 @@ Outputs
 * ``models/receiver_catalog.json``
     Machine-readable envelope/pinout data used by the clearance check.
 * ``models/receiver-bodies.glb``
-    Standalone GLB with one named top-level node per receiver body, all docked
-    (pad edges aligned, centred in X).  Hide/show the named nodes in a web
-    viewer to inspect one receiver at a time.
+    Standalone GLB with named top-level nodes for the 1x4 2.54 mm male header
+    and each receiver body, all docked (pad edges aligned, centred in X).
+    Hide/show the named nodes in a web viewer to inspect one body at a time.
+    The per-receiver GLBs also include the header so every snapshot shows it.
 * ``CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod``
-    Composite footprint: 4-pin JST-GH SM04B-GHS-TB (1 = RX, 2 = TX, 3 = 5 V,
-    4 = GND) plus the five receiver bodies as separate 3D model entries on a
-    shared dock.  The courtyard is the union envelope plus a mating-plug zone.
+    Composite footprint: a straight through-hole 1x4 2.54 mm male pin header
+    (1 = RX, 2 = TX, 3 = 5 V, 4 = GND) plus the five receiver bodies as
+    separate 3D model entries on a shared dock.  The courtyard is the union
+    envelope plus a header service margin on the pin-row side.
 
 Dimensional sources
 -------------------
@@ -73,15 +79,27 @@ from step_builder import StepBuilder  # noqa: E402  (local coloured-XCAF writer)
 RX_DIR = os.path.join(ROOT, "models")
 PRETTY = os.path.join(ROOT, "CRSF-ELRS-Receiver-Bay.pretty")
 FOOTPRINT_NAME = "CRSF_ELRS_Receiver_Bay"
-CONNECTOR_MODEL = (
-    "${KICAD8_3DMODEL_DIR}/Connector_JST.3dshapes/"
-    "JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal.step"
-)
-# Gap between the connector rear edge and the receiver CRSF pad edge (mm).
+HEADER_SLUG = "pin_header_1x04_2.54mm_male_vertical"
+HEADER_MODEL = f"${{KIPRJMOD}}/models/{HEADER_SLUG}.step"
+# 1x4 straight 2.54 mm pitch PTH male header land pattern (orientation: pin row along X,
+# pin 1 at -X, pins facing +Z).
+HEADER_PITCH = 2.54
+HEADER_XS = [-3.81, -1.27, 1.27, 3.81]
+HEADER_PAD = 1.7
+HEADER_DRILL = 1.0
+HEADER_BODY_X = 10.16       # insulator length across all four pins
+HEADER_BODY_Y = 2.5         # insulator depth
+HEADER_PLASTIC_H = 2.5      # insulator height above the PCB
+HEADER_PIN_H = 8.5          # pin tip above the PCB
+HEADER_PIN_TAIL = 3.0       # pin tail below the PCB
+HEADER_PIN = 0.64           # square pin cross-section
+# Gap between the header pin row (local y = 0) and the receiver CRSF pad edge (mm).
 DOCK_GAP = 2.4
-# Mating-plug / cable bend allowance on the connector opening side (mm).
-PLUG_ZONE = 10.0
+# Courtyard/handling margin on the pin-row side of the header (local +Y), mm.
+HEADER_ZONE = 4.0
 COURTYARD_MARGIN = 0.25
+HEADER_PLASTIC = (0.014, 0.014, 0.017)
+HEADER_PIN_GOLD = (0.80, 0.58, 0.19)
 
 # --------------------------------------------------------------------------- palette (linear RGB)
 BOARD_BLACK = (0.010, 0.012, 0.015)
@@ -609,6 +627,56 @@ BUILDERS = {
 }
 
 
+def build_pin_header() -> RxBuilder:
+    """Straight 1x4 2.54 mm pitch male pin header (through-hole).
+
+    Model frame: pin row along X centred at x = 0, y = 0; z = 0 at the PCB top face;
+    pins at x = -3.81, -1.27, +1.27, +3.81 mm (pin 1 at -X).  The black insulator is
+    10.16 x 2.5 mm, 2.5 mm high; 0.64 mm square posts reach 8.5 mm above the board and
+    extend 3.0 mm below it as solder tails.
+    """
+    b = RxBuilder()
+    hx, hy = HEADER_BODY_X / 2.0, HEADER_BODY_Y / 2.0
+    # Insulator with a slight two-step bevel so highlights catch the top edges.
+    b.box(-hx, hx, -hy, hy, 0.0, HEADER_PLASTIC_H - 0.20, HEADER_PLASTIC)
+    b.box(-hx + 0.12, hx - 0.12, -hy + 0.12, hy - 0.12, HEADER_PLASTIC_H - 0.20, HEADER_PLASTIC_H, HEADER_PLASTIC)
+    # Pin-1 paint mark on the insulator top at the -X end.
+    b.box(-hx + 0.28, -hx + 0.78, -hy + 0.45, hy - 0.45, HEADER_PLASTIC_H, HEADER_PLASTIC_H + 0.015, WHITE)
+    # Four 0.64 mm square posts, through-hole tails and exposed tops.
+    hp = HEADER_PIN / 2.0
+    for x in HEADER_XS:
+        b.box(x - hp, x + hp, -hp, hp, -HEADER_PIN_TAIL, 0.45, HEADER_PIN_GOLD)
+        b.box(x - hp, x + hp, -hp, hp, HEADER_PLASTIC_H - 0.1, HEADER_PIN_H - 0.22, HEADER_PIN_GOLD)
+        # small tapered tip
+        b.box(x - hp * 0.65, x + hp * 0.65, -hp * 0.65, hp * 0.65, HEADER_PIN_H - 0.22, HEADER_PIN_H, HEADER_PIN_GOLD)
+    # Subtle moulded end ribs on the insulator (cosmetic, still inside the envelope).
+    for sx in (-1, 1):
+        b.box(sx * (hx - 0.14) - 0.10, sx * (hx - 0.14) + 0.10, -hy + 0.8, hy - 0.8, 0.0, 0.25, HEADER_PLASTIC)
+    return b
+
+
+HEADER_CATALOG = {
+    "slug": HEADER_SLUG,
+    "name": "1x4 2.54 mm male pin header",
+    "short": "1x4 2.54 mm header",
+    "manufacturer": "generic straight through-hole header",
+    "kind": "pin_header",
+    "pins": 4,
+    "pitch_mm": HEADER_PITCH,
+    "pin_section_mm": HEADER_PIN,
+    "width": 10.16,
+    "length": 2.5,
+    "thickness": 8.5,
+    "tail_below_pcb_mm": HEADER_PIN_TAIL,
+    "insulator_height_mm": HEADER_PLASTIC_H,
+    "footprint_pad_mm": HEADER_PAD,
+    "drill_mm": HEADER_DRILL,
+    "pins_x_mm": [-3.81, -1.27, 1.27, 3.81],
+    "pads": "1 RX, 2 TX, 3 5V, 4 GND (pin 1 at -X; receiver-side names)",
+    "note": "Straight vertical 1x4 male header; a 4-pin female jumper cable plugs down from above. Pin row along X at footprint y = 0.",
+}
+
+
 # RxBuilder.crystal_bottom is defined below as a mixin-style helper.
 def _crystal_bottom(self, x, y, w, h, zb, hgt=0.62, color=METAL_LIGHT):
     self.box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, zb - 0.10, zb, METAL_DARK)
@@ -635,47 +703,74 @@ def _material_for(rgb):
     return metal, rough
 
 
-def glb_mesh_groups(builders, align_pad_edge=True):
-    """Tessellate each receiver and return per-receiver named triangle groups.
+def _tessellate_builder(b: RxBuilder):
+    """Return [(rgb, positions Nx3, normals Nx3)] in glTF's Y-up metre frame.
 
-    Output units are metres in glTF's Y-up frame: X = model X, Y = model Z
-    (height), Z = -model Y.  When align_pad_edge is True every receiver is
-    translated so its CRSF pad edge sits on Z = 0 and its antenna end points
-    towards -Z (up in a top view).
+    X = model X, Y = model Z (height), Z = -model Y (towards the pad side).
     """
-    out = []
-    for slug in [s for s in MODEL_ORDER if s in builders]:
-        b = builders[slug]
-        cat = CATALOG[slug]
-        by_color = defaultdict(list)
-        for shape, rgb, _name in b.items:
-            for solid in shape.solids():
-                verts, tris = solid.tessellate(0.08, 0.35)
-                arr = np.array([[v.X, v.Y, v.Z] for v in verts], dtype=np.float64)
-                for tri in tris:
-                    a, b_, c = arr[list(tri)]
-                    n = np.cross(b_ - a, c - a)
-                    ln = np.linalg.norm(n)
-                    if ln < 1e-12:
-                        continue
-                    n = n / ln
-                    pts = np.vstack([a, b_, c])
-                    gpts = np.column_stack([pts[:, 0], pts[:, 2], -pts[:, 1]])
-                    gn = np.tile(np.array([n[0], n[2], -n[1]]), (3, 1))
-                    by_color[tuple(round(float(x), 4) for x in rgb)].append((gpts, gn))
-        groups = []
-        for rgb, tri_list in sorted(by_color.items(), key=lambda kv: kv[0]):
-            pos = np.vstack([t[0] for t in tri_list]) / 1000.0
-            nrm = np.vstack([t[1] for t in tri_list])
-            # normalise normals once more (defensive)
-            nrm = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
-            groups.append((rgb, pos.astype(np.float32), nrm.astype(np.float32)))
-        shift_z = (-cat["length"] / 2.0 / 1000.0) if align_pad_edge else 0.0
-        out.append((slug, cat, groups, shift_z))
-    return out
+    by_color = defaultdict(list)
+    for shape, rgb, _name in b.items:
+        for solid in shape.solids():
+            verts, tris = solid.tessellate(0.08, 0.35)
+            arr = np.array([[v.X, v.Y, v.Z] for v in verts], dtype=np.float64)
+            for tri in tris:
+                a, b_, c = arr[list(tri)]
+                n = np.cross(b_ - a, c - a)
+                ln = np.linalg.norm(n)
+                if ln < 1e-12:
+                    continue
+                n = n / ln
+                pts = np.vstack([a, b_, c])
+                gpts = np.column_stack([pts[:, 0], pts[:, 2], -pts[:, 1]])
+                gn = np.tile(np.array([n[0], n[2], -n[1]]), (3, 1))
+                by_color[tuple(round(float(x), 4) for x in rgb)].append((gpts, gn))
+    groups = []
+    for rgb, tri_list in sorted(by_color.items(), key=lambda kv: kv[0]):
+        pos = np.vstack([t[0] for t in tri_list]) / 1000.0
+        nrm = np.vstack([t[1] for t in tri_list])
+        nrm = nrm / np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
+        groups.append((rgb, pos.astype(np.float32), nrm.astype(np.float32)))
+    return groups
 
 
-def write_receiver_glb(path, builders, align_pad_edge=True):
+def _receiver_glb_entry(slug: str, b: RxBuilder, align_pad_edge: bool):
+    cat = CATALOG[slug]
+    groups = _tessellate_builder(b)
+    shift_z = (-cat["length"] / 2.0 / 1000.0) if align_pad_edge else 0.0
+    extras = {
+        "product": cat["name"],
+        "kind": "receiver",
+        "length_mm": cat["length"],
+        "width_mm": cat["width"],
+        "thickness_mm": cat["thickness"],
+        "antennas": cat["antennas"],
+    }
+    return slug, groups, shift_z, extras
+
+
+def _header_glb_entry(header_builder: RxBuilder, align_pad_edge: bool):
+    groups = _tessellate_builder(header_builder)
+    # In the docked overlay the pin row sits DOCK_GAP beyond the receiver pad edge (Z = 0).
+    shift_z = (DOCK_GAP / 1000.0) if align_pad_edge else 0.0
+    extras = {
+        "product": HEADER_CATALOG["name"],
+        "kind": "pin_header",
+        "pins": HEADER_CATALOG["pins"],
+        "pitch_mm": HEADER_CATALOG["pitch_mm"],
+        "width_mm": HEADER_CATALOG["width"],
+        "length_mm": HEADER_CATALOG["length"],
+        "thickness_mm": HEADER_CATALOG["thickness"],
+    }
+    return HEADER_SLUG, groups, shift_z, extras
+
+
+def write_receiver_glb(path, builders, header_builder, align_pad_edge=True):
+    """Write a standalone GLB containing the 1x4 header and the given receiver bodies.
+
+    Node order is always: header first, then receivers in MODEL_ORDER.  With
+    align_pad_edge=True the header pin row is at Z = +DOCK_GAP and each receiver pad
+    edge is at Z = 0, with antennas pointing towards -Z (up in a top view).
+    """
     g = GLTF2()
     blob = bytearray()
     mat_index = {}
@@ -704,8 +799,12 @@ def write_receiver_glb(path, builders, align_pad_edge=True):
             mat_index[key] = len(g.materials) - 1
         return mat_index[key]
 
+    entries = [_header_glb_entry(header_builder, align_pad_edge)]
+    for slug in [s for s in MODEL_ORDER if s in builders]:
+        entries.append(_receiver_glb_entry(slug, builders[slug], align_pad_edge))
+
     root_children = []
-    for slug, cat, groups, shift_z in glb_mesh_groups(builders, align_pad_edge=align_pad_edge):
+    for slug, groups, shift_z, extras in entries:
         child_indices = []
         for gi, (rgb, pos, nrm) in enumerate(groups):
             pv = add_view(pos.tobytes(), 34962)
@@ -730,26 +829,20 @@ def write_receiver_glb(path, builders, align_pad_edge=True):
             name=slug,
             children=child_indices,
             translation=[0.0, 0.0, float(shift_z)],
-            extras={
-                "product": cat["name"],
-                "length_mm": cat["length"],
-                "width_mm": cat["width"],
-                "thickness_mm": cat["thickness"],
-                "antennas": cat["antennas"],
-            },
+            extras=extras,
         ))
         root_children.append(len(g.nodes) - 1)
 
     g.scenes.append(Scene(name="receiver_bay_overlay", nodes=root_children))
     g.scene = 0
     g.nodes.append(Node(name="ReceiverBayOverlay", children=root_children))
-    # Use an explicit non-identity scene root so the five receiver nodes are siblings.
+    # Use an explicit wrapper root so the header and receiver nodes are siblings.
     g.scenes[0].nodes = [len(g.nodes) - 1]
-    g.assets = [Asset(version="2.0", generator="CM5-AIO-V1 tools/generate_receivers.py")]
+    g.assets = [Asset(version="2.0", generator="CRSF-ELRS-Receiver-Bay tools/generate_receivers.py")]
     g.buffers = [Buffer(byteLength=len(blob))]
     g.set_binary_blob(bytes(blob))
     g.save_binary(path)
-    print("wrote", os.path.relpath(path, ROOT), f"({len(blob) / 1e6:.2f} MB, {len(root_children)} receiver nodes)")
+    print("wrote", os.path.relpath(path, ROOT), f"({len(blob) / 1e6:.2f} MB, {len(root_children)} top-level nodes)")
 
 
 # --------------------------------------------------------------------------- KiCad footprint
@@ -800,70 +893,68 @@ def _prop(name, value, x, y, layer, hide=False, size=1.0):
     )
 
 
-def _pad(num, x, y, w, h, key, rratio=None):
-    extra = f" (roundrect_rratio {rratio})" if rratio is not None else ""
-    shape = "roundrect" if rratio is not None else "rect"
+def _pad_pth(num, x, y, size, drill, shape, key):
     return (
-        f'\t(pad "{num}" smd {shape} (at {x:.3f} {y:.3f}) (size {w:.3f} {h:.3f}){extra}\n'
-        f'\t\t(layers "F.Cu" "F.Paste" "F.Mask") (uuid "{_u("pad" + key)}")\n\t)'
+        f'\t(pad "{num}" thru_hole {shape} (at {x:.3f} {y:.3f}) (size {size:.3f} {size:.3f}) (drill {drill:.3f})\n'
+        f'\t\t(layers "*.Cu" "*.Mask") (remove_unused_layers no) (uuid "{_u("pad" + key)}")\n\t)'
     )
 
 
 def make_footprint_text() -> str:
     half_w = max(CATALOG[s]["width"] for s in MODEL_ORDER) / 2.0
     max_len = max(CATALOG[s]["length"] for s in MODEL_ORDER)
-    rx_top = -(DOCK_GAP + max_len)  # local Y of the antenna ends (negative = away from opening)
+    rx_top = -(DOCK_GAP + max_len)  # local Y of the antenna ends
     cy = half_w + COURTYARD_MARGIN
     y_min = rx_top - COURTYARD_MARGIN
-    y_max = PLUG_ZONE
+    y_max = HEADER_ZONE
+    hx, hy = HEADER_BODY_X / 2.0, HEADER_BODY_Y / 2.0
     lines = [
         f'(footprint "{FOOTPRINT_NAME}"',
         '\t(version 20240108)',
         '\t(generator "pcbnew")',
         '\t(generator_version "8.0")',
         '\t(layer "F.Cu")',
-        '\t(descr "CRSF/ELRS receiver bay: JST-GH SM04B-GHS-TB 4-pin (1 RX, 2 TX, 3 5V, 4 GND) + 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. The four receiver bodies are independent 3D model entries on a common dock (courtyard = union envelope + mating plug zone).")',
-        '\t(tags "CRSF ELRS Crossfire receiver JST-GH RP1 RP3 RP4TD dock")',
-        _prop("Reference", "REF**", 0, 11.2, "F.SilkS"),
-        _prop("Value", FOOTPRINT_NAME, 0, 12.4, "F.Fab"),
+        '\t(descr "CRSF/ELRS receiver bay: straight through-hole 1x4 2.54 mm pitch male pin header (1 RX, 2 TX, 3 5V, 4 GND) + 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. The header and five receiver bodies are independent 3D model entries on a common dock (courtyard = union envelope + 4 mm header handling margin).")',
+        '\t(tags "CRSF ELRS Crossfire receiver pin header 2.54mm 1x4 RP1 RP3 RP4TD dock")',
+        _prop("Reference", "REF**", 0, 5.8, "F.SilkS"),
+        _prop("Value", FOOTPRINT_NAME, 0, 7.0, "F.Fab"),
         _prop("Footprint", "", 0, 0, "F.Fab", hide=True, size=1.27),
         _prop("Datasheet", "", 0, 0, "F.Fab", hide=True, size=1.27),
-        _prop("Description", "4-pin JST-GH CRSF/ELRS receiver dock + receiver clearance overlay (RX TX 5V GND)", 0, 0, "F.Fab", hide=True, size=1.27),
-        '\t(attr smd)',
-        # ---- silkscreen ----
-        _fl(-4.55, 2.95, -4.55, 1.8, "F.SilkS", 0.12, "sk1"),
-        _fl(4.55, 2.95, 4.55, 1.8, "F.SilkS", 0.12, "sk2"),
-        _fl(-4.55, 2.95, -2.55, 2.95, "F.SilkS", 0.12, "sk3"),
-        _fl(4.55, 2.95, 2.55, 2.95, "F.SilkS", 0.12, "sk4"),
-        # pin-1 tick beside pad 1 (left when the opening faces you)
-        _fl(-2.65, 2.15, -2.1, 2.15, "F.SilkS", 0.2, "sk5"),
-        _fl(-2.65, 2.15, -2.65, 1.65, "F.SilkS", 0.2, "sk6"),
-        # dock corner brackets around the receiver zone (silk kept outside pads)
+        _prop("Description", "CRSF/ELRS receiver dock: 1x4 2.54 mm male header (1 RX, 2 TX, 3 5V, 4 GND) + receiver clearance overlay", 0, 0, "F.Fab", hide=True, size=1.27),
+        '\t(attr through_hole)',
+        # ---- silkscreen: header body outline outside pad mask, pin-1 mark, labels ----
+        _fp_rect(-5.45, -1.65, 5.45, 1.65, "F.SilkS", 0.12, "skhdr"),
+        _fl(-5.25, -1.95, -4.60, -1.95, "F.SilkS", 0.18, "sk_p1a"),
+        _fl(-5.25, -1.95, -5.25, -1.55, "F.SilkS", 0.18, "sk_p1b"),
+        # dock corner brackets around the receiver zone (outside body pads)
         _fl(-cy + 0.3, y_min + 0.05, -cy + 0.3, y_min + 2.2, "F.SilkS", 0.12, "sk7"),
         _fl(-cy + 0.3, y_min + 0.05, -cy + 2.2, y_min + 0.05, "F.SilkS", 0.12, "sk8"),
         _fl(cy - 0.3, y_min + 0.05, cy - 0.3, y_min + 2.2, "F.SilkS", 0.12, "sk9"),
         _fl(cy - 0.3, y_min + 0.05, cy - 2.2, y_min + 0.05, "F.SilkS", 0.12, "sk10"),
-        _fl(-cy + 0.3, DOCK_GAP + 0.35, -cy + 0.3, DOCK_GAP + 2.0, "F.SilkS", 0.12, "sk11"),
-        _fl(cy - 0.3, DOCK_GAP + 0.35, cy - 0.3, DOCK_GAP + 2.0, "F.SilkS", 0.12, "sk12"),
-        _fp_text("CRSF/ELRS RX", 0, 7.7, "F.SilkS", 0.80, 0.12, "txt1"),
-        _fp_text("1:RX 2:TX 3:5V 4:GND", 0, 9.45, "F.SilkS", 0.80, 0.12, "txt2"),
+        _fl(-cy + 0.3, -2.05, -cy + 0.3, -0.35, "F.SilkS", 0.12, "sk11"),
+        _fl(cy - 0.3, -2.05, cy - 0.3, -0.35, "F.SilkS", 0.12, "sk12"),
+        _fp_text("RX", HEADER_XS[0], 2.25, "F.SilkS", 0.80, 0.12, "lbl_rx"),
+        _fp_text("TX", HEADER_XS[1], 2.25, "F.SilkS", 0.80, 0.12, "lbl_tx"),
+        _fp_text("5V", HEADER_XS[2], 2.25, "F.SilkS", 0.80, 0.12, "lbl_5v"),
+        _fp_text("GND", HEADER_XS[3], 2.25, "F.SilkS", 0.80, 0.12, "lbl_gnd"),
+        _fp_text("CRSF/ELRS RX", 0, 3.35, "F.SilkS", 0.80, 0.12, "txt1"),
         _fp_text("18 x 24 mm MAX", 0, -cy + 1.1, "F.Fab", 0.6, 0.09, "txt3"),
         # ---- fabrication layer ----
-        _fp_rect(-4.125, -1.6, 4.125, 2.45, "F.Fab", 0.10, "fabconn"),
+        _fp_rect(-hx, -hy, hx, hy, "F.Fab", 0.10, "fabconn"),
         _fp_rect(-half_w, rx_top, half_w, -DOCK_GAP, "F.Fab", 0.10, "fabrx"),
-        # dashed-style inner outlines of the larger receiver envelope for assembly reference
         _fp_rect(-9.0, -(DOCK_GAP + 24.0), 9.0, -DOCK_GAP, "F.Fab", 0.05, "fabouter"),
+        # pin-1 chamfer mark on F.Fab
+        _fl(-HEADER_XS[0] - 0.85, 0.85, -HEADER_XS[0] - 0.85, -0.85, "F.Fab", 0.1, "fabp1"),
         # ---- courtyard ----
         _fp_rect(-cy, y_min, cy, y_max, "F.CrtYd", 0.05, "crt"),
     ]
-    # JST GH SM04B-GHS-TB official land pattern: 4 signal pads + 2 solder tabs.
-    for i, x in enumerate([-1.875, -0.625, 0.625, 1.875], start=1):
-        lines.append(_pad(str(i), x, -1.85, 0.6, 1.7, f"sig{i}", rratio=0.25))
-    lines.append(_pad("MP", -3.725, 1.35, 1.0, 2.7, "mp1"))
-    lines.append(_pad("MP", 3.725, 1.35, 1.0, 2.7, "mp2"))
-    # 3D models: connector first, then receivers in MODEL_ORDER on the common dock.
+    # 1x4 2.54 mm straight male header, through-hole: pin 1 square pad, 2-4 oval.
+    for i, x in enumerate(HEADER_XS):
+        lines.append(_pad_pth(str(i + 1), x, 0.0, HEADER_PAD, HEADER_DRILL,
+                              "rect" if i == 0 else "oval", f"p{i + 1}"))
+    # 3D models: header first, then receivers in MODEL_ORDER on the common dock.
     lines.append(
-        f'\t(model "{CONNECTOR_MODEL}"\n\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))\n\t)'
+        f'\t(model "{HEADER_MODEL}"\n\t\t(offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0))\n\t)'
     )
     for slug in MODEL_ORDER:
         cat = CATALOG[slug]
@@ -887,61 +978,97 @@ def main():
         print("wrote", os.path.relpath(fp_path, ROOT))
         return
 
-    builders = {}
-    catalog_out = {
-        "generated_by": "tools/generate_receivers.py",
-        "copyright": "Copyright (c) 2026 Fortney Manufacturing LLC",
-        "license": "CERN-OHL-S-2.0",
-        "dock": {
-            "connector": "JST GH SM04B-GHS-TB(LF)(SN), 1.25 mm, side entry SMT (LCSC C189895)",
-            "dock_pinout": {"1": "RX (receiver input -> carrier UART TX / CRSF_TX)",
-                            "2": "TX (receiver output -> carrier UART RX / CRSF_RX)",
-                            "3": "5V", "4": "GND"},
-            "dock_gap_mm": DOCK_GAP,
-            "plug_cable_zone_mm": PLUG_ZONE,
-            "courtyard_margin_mm": COURTYARD_MARGIN,
-            "receiver_union_xy_mm": [
-                max(CATALOG[s]["width"] for s in MODEL_ORDER),
-                max(CATALOG[s]["length"] for s in MODEL_ORDER),
-            ],
-        },
-        "receivers": {},
-    }
-
-    for slug in MODEL_ORDER:
-        print("building", slug, "...", flush=True)
-        b = BUILDERS[slug]()
-        # sanity: bounding box of all items
+    def bbox_of(b):
         mins = np.array([np.inf, np.inf, np.inf])
         maxs = -mins
         for shape, _rgb, _name in b.items:
             bb = shape.bounding_box()
             mins = np.minimum(mins, [bb.min.X, bb.min.Y, bb.min.Z])
             maxs = np.maximum(maxs, [bb.max.X, bb.max.Y, bb.max.Z])
+        return mins, maxs
+
+    def bbox_json(mins, maxs):
+        return {
+            "x": [round(float(mins[0]), 3), round(float(maxs[0]), 3)],
+            "y": [round(float(mins[1]), 3), round(float(maxs[1]), 3)],
+            "z": [round(float(mins[2]), 3), round(float(maxs[2]), 3)],
+        }
+
+    builders = {}
+    catalog_out = {
+        "generated_by": "tools/generate_receivers.py",
+        "copyright": "Copyright (c) 2026 Fortney Manufacturing LLC",
+        "license": "CERN-OHL-S-2.0",
+        "dock": {
+            "header": "1x4 2.54 mm pitch straight male pin header, through-hole (0.64 mm square pins, 10.16 x 2.5 mm insulator, 8.5 mm above PCB)",
+            "dock_pinout": {"1": "RX (receiver input -> carrier UART TX / CRSF_TX)",
+                            "2": "TX (receiver output -> carrier UART RX / CRSF_RX)",
+                            "3": "5V", "4": "GND"},
+            "pin1_x_mm": HEADER_XS[0],
+            "header_pin_xs_mm": HEADER_XS,
+            "header_pin_y_mm": 0.0,
+            "dock_gap_mm": DOCK_GAP,
+            "header_zone_mm": HEADER_ZONE,
+            "courtyard_margin_mm": COURTYARD_MARGIN,
+            "receiver_union_xy_mm": [
+                max(CATALOG[s]["width"] for s in MODEL_ORDER),
+                max(CATALOG[s]["length"] for s in MODEL_ORDER),
+            ],
+            "courtyard_local_mm": [
+                -max(CATALOG[s]["width"] for s in MODEL_ORDER) / 2.0 - COURTYARD_MARGIN,
+                -(DOCK_GAP + max(CATALOG[s]["length"] for s in MODEL_ORDER)) - COURTYARD_MARGIN,
+                max(CATALOG[s]["width"] for s in MODEL_ORDER) / 2.0 + COURTYARD_MARGIN,
+                HEADER_ZONE,
+            ],
+        },
+        "header": {},
+        "receivers": {},
+    }
+
+    # ---- 1x4 2.54 mm male pin header (first-party generated body) ----
+    print("building", HEADER_SLUG, "...", flush=True)
+    header_builder = build_pin_header()
+    hmins, hmaxs = bbox_of(header_builder)
+    print(f"  {len(header_builder.items)} solids, bbox x {hmins[0]:.2f}..{hmaxs[0]:.2f} "
+          f"y {hmins[1]:.2f}..{hmaxs[1]:.2f} z {hmins[2]:.2f}..{hmaxs[2]:.2f}", flush=True)
+    header_builder.save(os.path.join(RX_DIR, HEADER_SLUG + ".step"))
+    catalog_out["header"] = dict(HEADER_CATALOG)
+    catalog_out["header"].update({
+        "step": f"models/{HEADER_SLUG}.step",
+        "glb": f"models/{HEADER_SLUG}.glb",
+        "bbox_mm": bbox_json(hmins, hmaxs),
+        "solids": len(header_builder.items),
+    })
+
+    # ---- receiver bodies ----
+    for slug in MODEL_ORDER:
+        print("building", slug, "...", flush=True)
+        b = BUILDERS[slug]()
+        mins, maxs = bbox_of(b)
         cat = CATALOG[slug]
         print(f"  {len(b.items)} solids, bbox x {mins[0]:.2f}..{maxs[0]:.2f} "
               f"y {mins[1]:.2f}..{maxs[1]:.2f} z {mins[2]:.2f}..{maxs[2]:.2f}", flush=True)
-        step_path = os.path.join(RX_DIR, slug + ".step")
-        b.save(step_path)
+        b.save(os.path.join(RX_DIR, slug + ".step"))
         builders[slug] = b
         rec = dict(cat)
         rec.update({
             "step": f"models/{slug}.step",
-            "bbox_mm": {
-                "x": [round(float(mins[0]), 3), round(float(maxs[0]), 3)],
-                "y": [round(float(mins[1]), 3), round(float(maxs[1]), 3)],
-                "z": [round(float(mins[2]), 3), round(float(maxs[2]), 3)],
-            },
+            "glb": f"models/{slug}.glb",
+            "bbox_mm": bbox_json(mins, maxs),
             "dock_model_offset_mm": {"x": 0.0, "y": round(DOCK_GAP + cat["length"] / 2.0, 3), "z": 0.0},
             "solids": len(b.items),
         })
         catalog_out["receivers"][slug] = rec
 
-    # standalone GLB with all five receiver bodies docked and individually named
-    write_receiver_glb(os.path.join(RX_DIR, "receiver-bodies.glb"), builders, align_pad_edge=True)
-    # per-receiver GLBs for quick standalone inspection
+    # standalone overlay GLB: 1x4 header + all five receiver bodies, individually named
+    write_receiver_glb(os.path.join(RX_DIR, "receiver-bodies.glb"), builders,
+                       header_builder, align_pad_edge=True)
+    # per-model GLBs (each includes the dock header so every snapshot shows it)
+    write_receiver_glb(os.path.join(RX_DIR, HEADER_SLUG + ".glb"),
+                       {}, header_builder, align_pad_edge=True)
     for slug in MODEL_ORDER:
-        write_receiver_glb(os.path.join(RX_DIR, slug + ".glb"), {slug: builders[slug]}, align_pad_edge=True)
+        write_receiver_glb(os.path.join(RX_DIR, slug + ".glb"),
+                           {slug: builders[slug]}, header_builder, align_pad_edge=True)
 
     # footprint
     fp_path = os.path.join(PRETTY, FOOTPRINT_NAME + ".kicad_mod")
@@ -956,11 +1083,12 @@ def main():
     print("wrote", os.path.relpath(cat_path, ROOT))
 
     # Per-solid colours for tools/recolor_glb.py (KiCad's GLB exporter drops STEP colours).
-    # One list per receiver model in footprint model order (connector is an official STEP and
-    # already carries its own colours).
+    # Model order: header first, then receivers in MODEL_ORDER (same as footprint entries).
+    color_models = {HEADER_SLUG: [list(c) for (_, c, _) in header_builder.items]}
+    color_models.update({slug: [list(c) for (_, c, _) in builders[slug].items] for slug in MODEL_ORDER})
     color_manifest = {
         "generated_by": "tools/generate_receivers.py",
-        "models": {slug: [list(c) for (_, c, _) in builders[slug].items] for slug in MODEL_ORDER},
+        "models": color_models,
     }
     color_path = os.path.join(RX_DIR, "color_manifest.json")
     with open(color_path, "w", encoding="utf-8", newline="\n") as f:
