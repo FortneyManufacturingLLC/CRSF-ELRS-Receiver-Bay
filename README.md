@@ -41,7 +41,8 @@ One composite KiCad footprint carries a plain **1&times;4, 2.54 mm pitch, straig
 | **Dock pinout** | 1 = **RX** &middot; 2 = **TX** &middot; 3 = **5V** &middot; 4 = **GND** (receiver-side names) |
 | **Carrier nets** | pin 1 RX &rarr; carrier UART TX (`CRSF_TX`) &middot; pin 2 TX &rarr; carrier UART RX (`CRSF_RX`) &middot; 5 V &middot; GND |
 | **Receivers** | TBS Crossfire Nano RX &middot; TBS Crossfire Diversity Nano RX &middot; RadioMaster RP1 V2 &middot; RP3 V2 &middot; RP4TD |
-| **Courtyard** | **20.19 &times; 28.27 mm** (local x &minus;11.79..+8.40, y &minus;24.27..+4.0 mm) |
+| **Hard keepout** | `F.CrtYd` header-only **11.40 &times; 3.80 mm** (local x &minus;5.70..+5.70, y &minus;1.90..+1.90 mm) |
+| **Receiver overhang** | soft `F.SilkS` composite outline **19.69 &times; 24.97 mm** (x &minus;11.54..+8.15, y &minus;24.02..+0.95 mm); parts up to **1.4 mm** high can fit underneath |
 | **Reference board** | `CRSF-ELRS-Receiver-Bay.kicad_pcb` &mdash; 42 &times; 50 mm, 2-layer, unrouted demo carrier with J8 and four M3 holes |
 | **Demo validation** | **0 DRC violations &middot; 0 unconnected pads &middot; 0 footprint errors** (`reports/demo-drc.rpt`) |
 | **License** | mixed: hardware **CERN-OHL-S-2.0**, tools/viewer code **GPL-3.0-only**, docs **CC-BY-SA-4.0**, brands **all rights reserved** |
@@ -54,7 +55,7 @@ The viewer is a single self-contained HTML file &mdash; both GLBs are embedded, 
 
 - Toggle the 1&times;4 header and each receiver body independently, or use **Solo** to isolate one receiver plus the header.
 - Camera presets **3/4**, **Top**, **Pin edge** and **Side**; drag to orbit, scroll to zoom, **Reset view**.
-- **KiCad reference board** (optional) overlays `models/reference-board.glb` in the same frame: 42 &times; 50 mm demo PCB, the four M3 holes, J8's four PTH lands under the pins, the header silkscreen and cyan **F.CrtYd** courtyard.
+- **KiCad reference board** (optional) overlays `models/reference-board.glb` in the same frame: 42 &times; 50 mm demo PCB, the four M3 holes, J8's four PTH lands under the pins, the white header silk + composite receiver-overhang silk, and the cyan header-only hard **F.CrtYd** courtyard.
 - Named top-level GLB nodes mean the same toggles work in any glTF viewer that exposes the node tree.
 
 <p align="center">
@@ -75,6 +76,8 @@ Every receiver PCB underside is seated directly on the black header insulator: *
 
 TBS Diversity is shifted &minus;2.54 mm in X so pins 1&ndash;4 meet the CH2/CH1/5V IN/GND end of its 6-hole front row, not CH4&ndash;CH1. For RP1 V2 and RP4TD, `away = pad_inset + 0.32 mm` (0.650 + 0.32 = 0.970 mm; 0.725 + 0.32 = 1.045 mm). Header pins are at footprint local x = &minus;3.81, &minus;1.27, +1.27, +3.81 mm, y = 0.
 
+**Under-board space:** every receiver's lowest bottom-side component clears the carrier by **1.50&ndash;1.65 mm** (minimum 1.50 mm for the TBS Diversity, RP3 V2 and RP4TD). Short passives and low-profile packages up to **1.4 mm** high (0.1 mm margin) may therefore sit under the receiver overhang. The white composite overhang outline is a **soft envelope**, not a hard placement keepout.
+
 <p align="center">
   <img src="docs/images/viewer-solid-pads.png" alt="RadioMaster RP4TD solo view: solid edge pads meet header pins" width="720">
 </p>
@@ -87,9 +90,10 @@ TBS Diversity is shifted &minus;2.54 mm in X so pins 1&ndash;4 meet the CH2/CH1/
 | Origin | Header pin-row centre; pin row along local **X** at y = 0; receivers extend toward local **&minus;Y** |
 | Header body | 10.16 &times; 2.5 mm black insulator, 2.5 mm high; pins reach z = +8.5 mm; 3.0 mm solder tails below PCB |
 | Land pattern | 4 PTH pads on 2.54 mm pitch at x = &minus;3.81, &minus;1.27, +1.27, +3.81 mm, y = 0; 1.7 mm pads, 1.0 mm drills; pin 1 rectangular at &minus;X, pins 2&ndash;4 oval |
-| Receiver body union | local **x &minus;11.54..+8.15 mm**, y **&minus;24.02..+1.25 mm** (20.19 &times; 25.27 mm) |
-| Header handling zone | local y reaches +4.0 mm on the far side of the header |
-| Courtyard | local **x &minus;11.79..+8.40 mm**, y **&minus;24.27..+4.0 mm** (**20.19 &times; 28.27 mm**) |
+| Receiver body union | combined footprint envelope including header: local **x &minus;11.54..+8.15 mm**, y **&minus;24.02..+1.25 mm** (20.19 &times; 25.27 mm) |
+| Composite receiver overhang (soft) | exact union of the five docked receiver PCB outlines: local **x &minus;11.54..+8.15 mm**, y **&minus;24.02..+0.95 mm** (**19.69 &times; 24.97 mm**); drawn on `F.SilkS`, top edge breaks at the header silk |
+| Hard placement keepout (`F.CrtYd`) | header only: header silk (&plusmn;5.45 &times; &plusmn;1.65 mm) + 0.25 mm margin = local **x &minus;5.70..+5.70 mm**, y **&minus;1.90..+1.90 mm** (**11.40 &times; 3.80 mm**) |
+| Under-board clearance | **1.50 mm** minimum below the lowest receiver underside component; **1.40 mm max component height** with 0.10 mm margin |
 | Tallest docked feature | header pins at **8.5 mm** above the carrier PCB |
 
 All six 3D model entries (header + five receiver bodies) are first-party geometry generated by `tools/generate_receivers.py` and referenced as `${KIPRJMOD}/models/<slug>.step`; no vendor CAD files or `KICAD8_3DMODEL_DIR` dependency are used.
@@ -118,8 +122,8 @@ RX and TX are named from the **receiver's** point of view. A 4-pin female jumper
 
 `CRSF-ELRS-Receiver-Bay.kicad_pcb` / `.kicad_pro` is a 42 &times;50 mm, 2-layer, unrouted reference coupon built by `tools/generate_demo_board.py`. It contains J8 (`CRSF_ELRS_Receiver_Bay`) on the top side at board-local (21.0, 30.0) mm and four M3 NPTH mounting holes at (4.5, 4.5), (37.5, 4.5), (4.5, 45.5), (37.5, 45.5).
 
-- Bay courtyard on the demo board: **u 9.21..29.40 mm, v 5.73..34.00 mm**.
-- Clearances: **5.73 mm** to the top board edge, **2.11 mm** to the nearest M3 mounting-hole courtyard, **9.21 mm** from the left edge and **12.60 mm** from the right edge.
+- Hard header courtyard on the demo board: **u 15.30..26.70 mm, v 28.10..31.90 mm**; clearances **15.30 mm** to the board edge and **13.72 mm** to the nearest M3 mounting-hole courtyard.
+- Composite receiver overhang (soft) on the demo board: **u 9.46..29.15 mm, v 5.98..30.95 mm**; clearances **5.98 mm** to the top board edge, **2.36 mm** to the nearest M3 mounting-hole courtyard, **9.46 mm** from the left edge and **12.85 mm** from the right edge.
 - Demo DRC: **0 violations, 0 unconnected items**; `tools/check_footprint.py` validates pads, model entries/offsets, envelopes, GLB nodes, viewer embedding, reference-board extents and demo clearances.
 
 ```powershell
@@ -131,8 +135,8 @@ RX and TX are named from the **receiver's** point of view. A 4-pin female jumper
 
 1. Copy `CRSF_ELRS_Receiver_Bay.kicad_mod` into your project footprint library, or add `CRSF-ELRS-Receiver-Bay.pretty` via your `fp-lib-table`.
 2. Copy `models/pin_header_1x04_2.54mm_male_vertical.step` and the receiver STEP files you want into a `models/` folder under your project root (`${KIPRJMOD}`), or edit the model path prefix. The footprint expects all six files; delete model entries for receivers you do not copy.
-3. Place the footprint on top or bottom (flip/rotate as needed), keep the full asymmetric **20.19 &times; 28.27 mm** courtyard clear, and route pins 1&ndash;4 to UART, 5 V and ground.
-4. Keep vertical clearance: the pins reach 8.5 mm above the carrier (tallest docked feature), and a female jumper housing adds roughly 12 mm on top. The header is vertical, so there is no horizontal plug/cable zone beyond the 4 mm handling margin.
+3. Place the footprint on top or bottom (flip/rotate as needed) and route pins 1&ndash;4 to UART, 5 V and ground. Keep the **11.40 &times; 3.80 mm header-only hard courtyard** clear. The **19.69 &times; 24.97 mm** white receiver-overhang outline is soft: short passives up to 1.4 mm high may sit underneath, but keep taller parts out of that envelope.
+4. Keep vertical clearance: the pins reach 8.5 mm above the carrier (tallest docked feature), and a female jumper housing adds roughly 12 mm on top. The header is vertical, so the plug approaches from above; no horizontal cable zone is required beyond the header body.
 
 When all five receiver bodies are visible they are **alternatives overlaid on the same header**, not five receivers to populate at once.
 
@@ -177,7 +181,7 @@ See [`docs/receiver-bay.md`](docs/receiver-bay.md) for full geometry, docking tr
 
 ## Reference integration
 
-The design was originally placed on [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1) as bottom-side J8. This revision seats every receiver on the black spacer, shifts TBS Diversity &minus;2.54 mm and shifts RP1/RP4TD away from the header by 0.97/1.045 mm, giving a **20.19 &times; 28.27 mm** courtyard. At the old CM5 J8 origin (u = 90.0 mm, bottom, rotated 180&deg;) the TBS Diversity body would still reach u = 101.54 mm &mdash; 1.54 mm past the 100 mm board edge &mdash; so **the old CM5 J8 position and clearance numbers are not valid for this revision**. CM5 AIO V1 needs a new bay placement/floorplan check before syncing this footprint. The demo board is the validated placement for this revision. The optional Adafruit BNO085 breakout THT pin field in the old CM5 corner remains a bay conflict whenever the bay is populated.
+The design was originally placed on [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1) as bottom-side J8. This revision seats every receiver on the black spacer, shifts TBS Diversity &minus;2.54 mm and shifts RP1/RP4TD away from the header by 0.97/1.045 mm. The hard courtyard is now header-only (**11.40 &times; 3.80 mm**), but the soft composite receiver overhang is **19.69 &times; 24.97 mm**. At the old CM5 J8 origin (u = 90.0 mm, bottom, rotated 180&deg;) the TBS Diversity body would still reach u = 101.54 mm &mdash; 1.54 mm past the 100 mm board edge &mdash; so **the old CM5 J8 position and clearance numbers are not valid for this revision**. CM5 AIO V1 needs a new bay placement/floorplan check before syncing this footprint. The demo board is the validated placement for this revision. The optional Adafruit BNO085 breakout THT pin field in the old CM5 corner remains a bay conflict whenever the bay is populated.
 
 ## Repository layout
 

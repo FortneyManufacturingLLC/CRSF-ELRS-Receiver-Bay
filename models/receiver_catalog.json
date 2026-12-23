@@ -20,14 +20,22 @@
     ],
     "header_pin_y_mm": 0.0,
     "overlay_header_row_z_mm": 2.4,
-    "header_zone_mm": 4.0,
     "header_plastic_h_mm": 2.5,
     "header_pin_h_mm": 8.5,
     "header_pin_tail_mm": 3.0,
     "courtyard_margin_mm": 0.25,
+    "under_board_margin_mm": 0.1,
+    "under_board_clearance_mm": 1.5,
+    "under_board_max_component_mm": 1.4,
     "receiver_union_xy_mm": [
       18.0,
       24.0
+    ],
+    "receiver_union_local_mm": [
+      -11.54,
+      -24.02,
+      8.15,
+      0.95
     ],
     "body_union_local_mm": [
       -11.54,
@@ -36,15 +44,16 @@
       1.25
     ],
     "courtyard_local_mm": [
-      -11.79,
-      -24.27,
-      8.4,
-      4.0
+      -5.7,
+      -1.9,
+      5.7,
+      1.9
     ],
     "courtyard_xy_mm": [
-      20.19,
-      28.27
+      11.4,
+      3.8
     ],
+    "keepout_rule": "F.CrtYd is a header-only hard placement keepout (header silk + 0.25 mm margin). The composite receiver overhang is drawn on F.SilkS at the exact union of the five docked receiver PCB outlines; it is a soft envelope, not a hard keepout. Receiver boards sit 1.50-1.65 mm above the carrier (lowest bottom-side receiver component), so short passives up to 1.4 mm high may be placed underneath.",
     "max_height_above_carrier_mm": 8.5
   },
   "header": {

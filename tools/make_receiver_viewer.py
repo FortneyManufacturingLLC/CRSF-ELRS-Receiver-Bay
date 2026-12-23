@@ -75,7 +75,7 @@ HTML = r"""<!doctype html>
   .spec-grid > div { padding: 8px 9px 7px; border-right: 1px solid var(--line); min-width: 0; }
   .spec-grid > div:last-child { border-right: 0; }
   .spec-k { display: block; font-family: var(--display); font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .spec-v { display: block; margin-top: 3px; font-family: var(--mono); font-size: 9.5px; font-weight: 600; line-height: 1.3; color: var(--navy); }
+  .spec-v { display: block; margin-top: 3px; font-family: var(--mono); font-size: 9px; font-weight: 600; line-height: 1.3; color: var(--navy); white-space: nowrap; }
   .toolbar { display: flex; gap: 6px; margin: 0 0 18px; }
   .btn { flex: 1; border: 1px solid var(--silver); border-radius: 2px; background: #fff; color: var(--navy); padding: 8px 6px; font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; cursor: pointer; transition: background .12s, border-color .12s; }
   .btn:hover { background: #EEF2F6; border-color: var(--navy); }
@@ -155,11 +155,11 @@ HTML = r"""<!doctype html>
     <div class="side-body">
       <div class="kicker">CRSF / ELRS</div>
       <h1>Receiver <span>Bay</span></h1>
-      <p class="lead">One straight <strong>1&times;4 &middot; 2.54 mm</strong> through-hole male header with pad-aligned overlays for five CRSF/ELRS receivers. Toggle a body, solo it, or check the dock against the KiCad reference board.</p>
+      <p class="lead">One straight <strong>1&times;4 &middot; 2.54 mm</strong> through-hole male header with pad-aligned overlays for five CRSF/ELRS receivers. Solo a body, check the KiCad reference board, or inspect the header-only hard keepout. Receiver boards clear the carrier by 1.5&ndash;1.65 mm, so parts up to 1.4 mm high fit underneath.</p>
       <div class="spec-grid">
         <div><span class="spec-k">Header</span><span class="spec-v">1&times;4 &middot; 2.54 mm</span></div>
-        <div><span class="spec-k">Bodies</span><span class="spec-v">5 receivers</span></div>
-        <div><span class="spec-k">Courtyard (mm)</span><span class="spec-v">20.19 &times; 28.27</span></div>
+        <div><span class="spec-k">Hard keepout</span><span class="spec-v">11.40 &times; 3.80 mm</span></div>
+        <div><span class="spec-k">Soft overhang</span><span class="spec-v">19.69 &times; 24.97 mm</span></div>
       </div>
       <div class="toolbar"><button class="btn primary" id="all">Show all</button><button class="btn" id="none">Hide all</button><button class="btn" id="reset">Reset view</button></div>
       <div class="section">Reference board <span class="count">optional</span></div>
@@ -167,13 +167,13 @@ HTML = r"""<!doctype html>
         <input type="checkbox" id="cb_reference_board">
         <label for="cb_reference_board">
           <div class="name">KiCad reference board <span class="tag silver">footprint</span></div>
-          <div class="meta">42 &times; 50 mm demo PCB &middot; 4 M3 holes &middot; J8 PTH lands &middot; pin-1 tick &middot; cyan courtyard</div>
+          <div class="meta">42 &times; 50 mm demo PCB &middot; 4 M3 holes &middot; J8 PTH lands &middot; white composite overhang + header silk &middot; cyan header-only hard courtyard</div>
           <div class="meta">Switch on to check the dock against the reference placement.</div>
         </label>
       </div>
       <div class="section">Dock models <span class="count" id="count">6 / 6 visible</span></div>
       <div id="list"></div>
-      <div class="note">Header, reference board and receiver bodies are separate named nodes in the GLBs, so the same toggles work in any glTF viewer that exposes the node tree. Dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).</div>
+      <div class="note">The cyan F.CrtYd is the header-only hard keepout. The white receiver overhang is the exact union of the five docked PCB outlines (soft): passives up to 1.4 mm high may sit under a receiver. Header, reference board and receiver bodies are separate named nodes in the GLBs. Dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).</div>
     </div>
   </aside>
   <main id="stage">

@@ -9,7 +9,9 @@ footprint in the same docked coordinate frame as ``models/receiver-bodies.glb``:
 * header pin row at (X 0, Z +2.4 mm); receiver CRSF pad edges at Z = 0;
 * demo PCB spans X -21..+21 mm, Z -27.6..+22.4 mm, 1.6 mm thick below Y = 0;
 * footprint pads: 1.7 mm PTH lands, 1.0 mm holes, pin 1 rectangular at X -3.81 mm;
- * footprint courtyard: X -11.79..+8.40 mm, Z -21.87..+6.40 mm (cyan outline; extended left because the pad-aligned TBS Diversity body shifts -2.54 mm and right by the RP4TD body at X +8.15);
+ * hard F.CrtYd courtyard: header only, X -5.70..+5.70 mm, Z +0.50..+4.30 mm (cyan outline);
+ * composite receiver overhang silkscreen: exact union of the five docked receiver PCB outlines,
+   X -11.54..+8.15 mm, Z -21.62..+3.35 mm (white outline; top edge stops at the header silk);
 * header silkscreen outline and pin-1 tick (white).
 
 Output: ``models/reference-board.glb`` (CERN-OHL-S-2.0 hardware data; generator is
@@ -137,10 +139,11 @@ def build() -> BoardBuilder:
     b.box("reference_footprint_pads", PAD_XS[0] - 0.50, PAD_XS[0] + 0.50, ptop + 0.015, ptop + 0.03,
           pz - 0.50, pz + 0.50, HOLE_DARK)
 
-    # ---- J8 silkscreen: header body outline + pin-1 tick ----
+    # ---- J8 silkscreen: header outline + pin-1 tick + composite receiver overhang ----
     sy0, sy1 = 0.045, 0.065
-    hx0, hx1 = -5.45, 5.45
-    hz0, hz1 = pz - 1.65, pz + 1.65
+    sx, sy = 5.45, 1.65
+    hx0, hx1 = -sx, sx
+    hz0, hz1 = pz - sy, pz + sy
     w = 0.12
     b.bar_x("reference_footprint_silkscreen", hx0, hx1, hz0, w, sy0, sy1, SILK_WHITE)
     b.bar_x("reference_footprint_silkscreen", hx0, hx1, hz1, w, sy0, sy1, SILK_WHITE)
@@ -149,11 +152,19 @@ def build() -> BoardBuilder:
     # pin-1 tick outside the pin-1 corner (local -5.25..-4.60, y -1.95 -> overlay Z +0.45)
     b.bar_x("reference_footprint_silkscreen", -5.25, -4.60, pz - 1.95, 0.18, sy0, sy1, SILK_WHITE)
     b.bar_z("reference_footprint_silkscreen", pz - 1.95, pz - 1.55, -5.25, 0.18, sy0, sy1, SILK_WHITE)
+    # composite receiver overhang (soft): exact union of the five docked PCB outlines
+    rx0, rx1 = -11.54, 8.15
+    rz0, rz1 = pz - 24.02, pz + 0.95
+    b.bar_x("reference_footprint_silkscreen", rx0, rx1, rz0, w, sy0, sy1, SILK_WHITE)
+    b.bar_z("reference_footprint_silkscreen", rz0, rz1, rx0, w, sy0, sy1, SILK_WHITE)
+    b.bar_z("reference_footprint_silkscreen", rz0, rz1, rx1, w, sy0, sy1, SILK_WHITE)
+    b.bar_x("reference_footprint_silkscreen", rx0, -sx, rz1, w, sy0, sy1, SILK_WHITE)
+    b.bar_x("reference_footprint_silkscreen", sx, rx1, rz1, w, sy0, sy1, SILK_WHITE)
 
-    # ---- J8 courtyard: local X -11.79..+8.40, y -24.27..+4.0 -> overlay Z -21.87..+6.40 ----
+    # ---- J8 hard courtyard: header only, local X -5.70..+5.70, y -1.90..+1.90 -> overlay Z +0.50..+4.30 ----
     cy0, cy1 = 0.070, 0.095
-    cx0, cx1 = -11.79, 8.40
-    cz0, cz1 = -21.87, 6.4
+    cx0, cx1 = -5.70, 5.70
+    cz0, cz1 = pz - 1.90, pz + 1.90
     cw = 0.16
     b.bar_x("reference_footprint_courtyard", cx0, cx1, cz0, cw, cy0, cy1, COURTYARD_CYAN)
     b.bar_x("reference_footprint_courtyard", cx0, cx1, cz1, cw, cy0, cy1, COURTYARD_CYAN)

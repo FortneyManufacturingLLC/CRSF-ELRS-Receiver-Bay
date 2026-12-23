@@ -29,9 +29,10 @@ header so the pad-to-pin relationship is visible.
 | Receiver bodies | TBS Crossfire Nano RX; TBS Crossfire Diversity Nano RX; RadioMaster RP1 V2, RP3 V2 and RP4TD |
 | Origin | header pin-row centre. Pin row along local **X** at y = 0; receiver bodies extend toward local **-Y**; every receiver's CRSF pad row is centred on local y = 0 |
 | Header body | x +/-5.08 mm, y +/-1.25 mm; black insulator 2.5 mm high; pins reach z = 8.5 mm, tails to z = -3.0 mm |
-| Body union | local **x -11.54..+8.15 mm**, y **-24.02..+1.25 mm** (20.19 mm wide; TBS Diversity shifted left 2.54 mm; RP4TD sets the +X edge and, shifted 1.045 mm away from the header, the antenna-side extent) |
-| Header handling zone | local y reaches +4.0 mm on the far side of the header |
-| Courtyard | local **x -11.79..+8.40 mm**, y **-24.27..+4.0 mm (20.19 x 28.27 mm)** |
+| Combined body union | local **x -11.54..+8.15 mm**, y **-24.02..+1.25 mm** (20.19 x 25.27 mm, including the header; TBS Diversity shifted left 2.54 mm; RP4TD sets the +X edge and antenna-side extent) |
+| Composite receiver overhang (soft) | exact union of the five docked receiver PCB outlines: local **x -11.54..+8.15 mm**, y **-24.02..+0.95 mm** (**19.69 x 24.97 mm**); drawn on `F.SilkS`, top edge breaks at the header outline |
+| Hard placement keepout (`F.CrtYd`) | header only: header silk (+/-5.45 x +/-1.65 mm) + 0.25 mm = local **x -5.70..+5.70 mm**, y **-1.90..+1.90 mm** (**11.40 x 3.80 mm**) |
+| Under-board clearance | **1.50 mm** minimum below the lowest receiver underside component; **1.40 mm** max component height with 0.10 mm margin |
 
 This is **not a JST-GH or JST-SH connector**. It is the common 0.1-inch (2.54 mm) header
 soldered directly to the carrier board; a 4-pin female jumper/DuPont cable plugs down onto
@@ -94,6 +95,15 @@ touches the antenna-side face of the 0.64 mm pin: the pad is immediately next to
 no pin intersects the PCB. Because the header insulator extends to y = -1.25 mm, the board
 still overlaps and rests on the black spacer by 0.93 mm.
 
+**Hard vs soft keepout.** The KiCad courtyard (`F.CrtYd`) is deliberately **header-only**:
+the header silk + 0.25 mm margin = 11.40 x 3.80 mm. The composite receiver overhang is drawn
+as a white `F.SilkS` outline at the exact union of the five docked PCB outlines. It is a
+**soft** envelope, not a hard placement keepout. Every receiver's lowest bottom-side
+component clears the carrier by 1.50-1.65 mm (minimum 1.50 mm on TBS Diversity, RP3 V2 and
+RP4TD), so short passives and low-profile packages up to **1.4 mm** high (0.10 mm margin) may
+sit beneath a receiver board. Taller parts still need to stay outside the overhang outline;
+the courtyard does not enforce that for you.
+
 In the footprint 3D model the receiver offsets are `(offset_x, -pad_y + away, lift)`:
 
 | Receiver | Model offset (x, y, z) mm | Overlay translation (x, y, z) mm | Pins vs holes/pads |
@@ -133,11 +143,14 @@ To use it in another KiCad 8 project:
 3. Place the footprint. **Top side:** pin row runs left-to-right with pin 1 (RX, square pad)
    at the left (-X); header at y = 0, receivers extend to -Y. **Bottom side:** flip and rotate
    as needed; the 3D offsets transform with the footprint.
-4. Reserve the full asymmetric courtyard (x -11.79..+8.40, y -24.27..+4.0 mm) and route the
-   four signals: pin 1 RX -> UART TX, pin 2 TX -> UART RX, pin 3 5V, pin 4 GND.
+4. Route the four signals: pin 1 RX -> UART TX, pin 2 TX -> UART RX, pin 3 5V, pin 4 GND.
+   Keep the header-only hard courtyard clear (x -5.70..+5.70, y -1.90..+1.90 mm). The white
+   composite receiver-overhang silk (x -11.54..+8.15, y -24.02..+0.95 mm) is a soft envelope:
+   short parts up to 1.4 mm high may sit underneath; keep taller parts outside it.
 5. Keep vertical clearance above the header: pins reach 8.5 mm above the carrier (the tallest
    docked feature), and a female jumper housing adds roughly 12 mm on top. The header is
-   vertical, so there is no horizontal plug/cable zone beyond the 4 mm handling margin.
+   vertical, so the plug approaches from above; no horizontal cable zone is required beyond
+   the header body.
 
 When all five receiver 3D bodies are visible they are **alternatives overlaid on the same
 header**, not five receivers to populate at once. Use the browser viewer or KiCad's model
@@ -148,9 +161,11 @@ entries to inspect one body at a time.
 `CRSF-ELRS-Receiver-Bay.kicad_pcb` is a 42 x 50 mm, 2-layer, unrouted reference coupon
 (`tools/generate_demo_board.py`) with `J8` on the top side at board-local (21.0, 30.0) mm and
 four M3 NPTH mounting holes at (4.5, 4.5), (37.5, 4.5), (4.5, 45.5), (37.5, 45.5). On that
-board the bay occupies **u 9.21..29.40 mm, v 5.73..34.00 mm**: 5.73 mm from the top board
-edge, 2.11 mm from the nearest mounting-hole courtyard, 9.21 mm from the left edge and
-12.60 mm from the right edge. Open the project in KiCad 8 or open
+board the header-only hard courtyard occupies **u 15.30..26.70 mm, v 28.10..31.90 mm**
+(15.30 mm to the board edge, 13.72 mm to the nearest M3 mounting-hole courtyard). The soft
+composite receiver overhang occupies **u 9.46..29.15 mm, v 5.98..30.95 mm**: 5.98 mm from the
+top board edge, 2.36 mm from the nearest mounting-hole courtyard, 9.46 mm from the left edge
+and 12.85 mm from the right edge. Open the project in KiCad 8 or open
 `exports/receiver-bay-viewer.html` / `docs/index.html` for the pad-aligned overlay with the
 reference-board option.
 
@@ -164,8 +179,9 @@ The earlier revision of this dock was placed on
 [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1)
 as bottom-side J8 at (90.0, 48.4) mm, flipped and rotated 180 deg. This revision seats all
 bodies on the black spacer, shifts TBS Diversity -2.54 mm and shifts RP1/RP4TD 0.97/1.045 mm
-away from the header so each pad front edge touches its pin face; the courtyard is
-20.19 x 28.27 mm. At the old CM5
+away from the header so each pad front edge touches its pin face. The hard courtyard is
+header-only (11.40 x 3.80 mm), but the soft composite receiver overhang is 19.69 x 24.97 mm.
+At the old CM5
 placement (origin u = 90, bottom rotated 180 deg) the TBS Diversity body still reaches
 **u = 101.54 mm** - 1.54 mm past the 100 mm board edge - and the old clearance budget no
 longer applies. **CM5 AIO V1 needs a new bay placement or surrounding floorplan adjustment
@@ -217,16 +233,21 @@ The **"KiCad reference board"** checkbox (off by default) overlays
 - 42 x 50 mm demo PCB (1.6 mm thick, green solder mask) with the four M3 NPTH holes;
 - J8's four PTH lands (1.7 mm, 1.0 mm bores; pin 1 rectangular) directly under the 1x4
   header's four pins (pin row at overlay Z = +2.4 mm, X = -3.81 / -1.27 / +1.27 / +3.81 mm);
-- silkscreen outline around the 10.16 x 2.5 mm header body and the pin-1 tick at -X;
-- cyan **F.CrtYd** courtyard outline: overlay X -11.79..+8.40 mm, Z -21.87..+6.40 mm
-  (footprint local x -11.79..+8.40, y -24.27..+4.0, shifted +2.4 mm in overlay Z).
+- white silkscreen: outline around the 10.16 x 2.5 mm header body, pin-1 tick at -X, and
+  the composite receiver-overhang outline locked to the union of the five docked PCB
+  outlines: X -11.54..+8.15 mm, Z -21.62..+3.35 mm (top edge breaks at the header silk);
+- cyan **F.CrtYd** hard courtyard outline: header only, overlay X -5.70..+5.70 mm,
+  Z +0.50..+4.30 mm (footprint local x -5.70..+5.70, y -1.90..+1.90, shifted +2.4 mm in
+  overlay Z).
 
 When the option is enabled the camera pulls back and centres on the board. All five bodies
 now sit directly on the black spacer while the header pins project 8.5 mm up. Through-hole
 bodies (TBS Nano/Diversity, RP3) show the pins passing through their pad holes; solid-pad
 bodies (RP1/RP4TD) are shifted 0.97/1.045 mm away so each pad front edge touches its pin face
 with the pin directly in front of the pad centre, so the pad is immediately next to its pin
-and no pin passes through the PCB. The reference-board GLB top-level nodes are `reference_board_pcb`,
+and no pin passes through the PCB. The white composite overhang is the soft envelope for
+the receiver boards (parts up to 1.4 mm high allowed underneath); the cyan rectangle is the
+header-only hard courtyard. The reference-board GLB top-level nodes are `reference_board_pcb`,
 `reference_board_holes`, `reference_footprint_pads`, `reference_footprint_courtyard`,
 `reference_footprint_silkscreen`.
 
@@ -288,9 +309,11 @@ glTF viewer; it has no external buffers or textures.
    same order as `MODEL_ORDER`).
 3. Rerun the generator, reference board, demo board, validation, viewer and preview commands
    above.
-4. Courtyard/body extents are computed automatically from `DOCK[slug]` (pad-aligned x shift,
-   width, length and pad inset) plus the header body and 4 mm handling zone; re-check demo and
-   carrier clearances after adding a body.
+4. Extents are computed automatically from `DOCK[slug]` (pad-aligned x shift, width, length
+   and pad inset): the composite receiver overhang (`F.SilkS`) is the exact receiver PCB
+   union, the header-only hard courtyard (`F.CrtYd`) is header silk + 0.25 mm, and the
+   under-board allowance is minimum lift - 0.10 mm. Re-check demo and carrier clearances
+   after adding a body.
 
 The 1x4 header itself is defined by `HEADER_*` constants and `build_pin_header()` in
 `tools/generate_receivers.py`; changing its pitch, pin count or height requires updating the
@@ -323,9 +346,11 @@ and this documentation.
   `pcb_underside_mm` (TBS Nano 0.90, TBS Diversity 1.00, RP1 0.85, RP3 1.00, RP4TD 1.00 mm).
   Every receiver is lifted by `2.5 - pcb_underside_mm` so the PCB underside rests on the
   black header insulator: 1.60 / 1.50 / 1.65 / 1.50 / 1.50 mm. TBS Nano thickness is nominal
-  (manufacturer does not publish it); TBS Diversity is modelled to 5.0 mm.
-- Keep the footprint `Reference` text outside the courtyard (local y = +5.8) so it does not
-  overlap bodies or mounting-hole references on a carrier.
+  (manufacturer does not publish it); TBS Diversity is modelled to 5.0 mm. The model base is
+  therefore 1.50-1.65 mm above the carrier: 1.50 mm minimum under-board clearance gives the
+  1.40 mm max under-board component height (0.10 mm margin).
+- The footprint `Reference` text sits at local y = +5.8, outside the header hard courtyard
+  and the receiver overhang, so it does not overlap bodies or mounting-hole references.
 - Antenna pigtails and their bend radius are not part of the body envelope; reserve height
   above the U.FL connectors separately.
 

@@ -20,14 +20,19 @@ Checks
     each pad front edge at local y = -0.32 mm touches the pin face, so the pad sits
     immediately next to its pin and no pin passes through the PCB;
   - TBS Diversity is shifted -2.54 mm so pins 1..4 meet pads CH2/CH1/5V/GND;
-* courtyard covers the shifted union envelope + 0.25 mm + 4 mm header handling zone;
+* hard F.CrtYd courtyard is header-only (header silk + 0.25 mm: 11.40 x 3.80 mm) and the
+  composite receiver overhang is a soft F.SilkS outline at the exact union of the five
+  docked receiver PCB outlines (19.69 x 24.97 mm); short parts up to 1.4 mm high may sit
+  under the receivers, whose lowest underside components clear the carrier by 1.5-1.65 mm;
 * each STEP/GLB exists, catalog envelopes match, the standalone overlay GLB exposes the
   header + five named receivers with the alignment translations, and each per-receiver
   GLB includes the header + receiver;
 * the reference-board GLB has PCB, holes, pads, courtyard and silkscreen nodes, with the
-  courtyard extents matching the footprint;
+  hard courtyard extents matching the footprint and the silkscreen node carrying the
+  composite receiver overhang outline;
 * the demo board places J8 on the top side at (21, 30) mm, linked to the project library,
-  clear of the four M3 mounting holes and the 42 x 50 mm board edge.
+  clear of the four M3 mounting holes and the 42 x 50 mm board edge for both the hard
+  courtyard and the soft receiver overhang envelope.
 
 Writes ``reports/validation.json``.
 """
@@ -94,8 +99,16 @@ def main():
     dock = catalog["dock"]
     header = catalog["header"]
     header_xs = dock["header_pin_xs_mm"]
-    want_crt = tuple(dock["courtyard_local_mm"])
+    want_crt = tuple(dock["courtyard_local_mm"])          # hard header-only F.CrtYd
+    rec_union = tuple(dock["receiver_union_local_mm"])    # soft composite overhang (F.SilkS)
     body_union = tuple(dock["body_union_local_mm"])
+    check(want_crt == (-5.70, -1.90, 5.70, 1.90),
+          "hard F.CrtYd is header-only: -5.70..+5.70 x -1.90..+1.90 mm (11.40 x 3.80 mm)")
+    check(rec_union == (-11.54, -24.02, 8.15, 0.95),
+          "soft composite receiver overhang is 19.69 x 24.97 mm (x -11.54..+8.15, y -24.02..+0.95)")
+    check(abs(dock["under_board_clearance_mm"] - 1.50) <= 0.001
+          and abs(dock["under_board_max_component_mm"] - 1.40) <= 0.001,
+          "under-board clearance is 1.50 mm minimum; 1.40 mm max component height with 0.10 mm margin")
 
     # ---- footprint ----
     fp = pcbnew.FootprintLoad(PRETTY, "CRSF_ELRS_Receiver_Bay")
@@ -121,15 +134,50 @@ def main():
     check(len(pads.get("1", [])) == 1 and pads["1"][0].GetShape() == pcbnew.PAD_SHAPE_RECT,
           "pin 1 pad is rectangular (pin-1 marker)")
 
-    # courtyard extents parsed from F.CrtYd line endpoints
     text = open(FP_PATH, encoding="utf-8").read()
-    xs, ys = [], []
-    for m in re.finditer(r'\(fp_line \(start ([-\d.]+) ([-\d.]+)\) \(end ([-\d.]+) ([-\d.]+)\).*?\(layer "F\.CrtYd"\)', text, re.S):
-        xs += [float(m.group(1)), float(m.group(3))]
-        ys += [float(m.group(2)), float(m.group(4))]
-    got_crt = (min(xs), min(ys), max(xs), max(ys)) if xs else None
+    # Parse fp_line blocks by layer (each block is \t(fp_line ...\n\t)).
+    def layer_lines(layer):
+        out = []
+        for blk in re.findall(r"\(fp_line .*?\n\t\)", text, re.S):
+            if f'(layer "{layer}")' not in blk:
+                continue
+            m = re.search(r"\(start ([\-\d.]+) ([\-\d.]+)\) \(end ([\-\d.]+) ([\-\d.]+)\)", blk)
+            if m:
+                out.append(tuple(float(v) for v in m.groups()))
+        return out
+
+    def bounds_of(segs):
+        xs = [v for s in segs for v in (s[0], s[2])]
+        ys = [v for s in segs for v in (s[1], s[3])]
+        return (min(xs), min(ys), max(xs), max(ys)) if segs else None
+
+    def has_seg(segs, a, b, tol=0.002):
+        for x1, y1, x2, y2 in segs:
+            if ((abs(x1 - a[0]) <= tol and abs(y1 - a[1]) <= tol
+                 and abs(x2 - b[0]) <= tol and abs(y2 - b[1]) <= tol)
+                    or (abs(x1 - b[0]) <= tol and abs(y1 - b[1]) <= tol
+                        and abs(x2 - a[0]) <= tol and abs(y2 - a[1]) <= tol)):
+                return True
+        return False
+
+    crt_segs = layer_lines("F.CrtYd")
+    got_crt = bounds_of(crt_segs)
     check(got_crt is not None and all(abs(a - b) <= 0.01 for a, b in zip(got_crt, want_crt)),
-          f"courtyard extents {want_crt} mm ({want_crt[2]-want_crt[0]:.2f} x {want_crt[3]-want_crt[1]:.2f} mm)")
+          f"hard F.CrtYd extents {want_crt} mm ({want_crt[2]-want_crt[0]:.2f} x {want_crt[3]-want_crt[1]:.2f} mm; header only)")
+    silk_segs = layer_lines("F.SilkS")
+    rx0, ry0, rx1, ry1 = rec_union
+    sx, sy = 5.45, 1.65
+    want_rx_segs = [
+        ((rx0, ry0), (rx1, ry0)), ((rx0, ry0), (rx0, ry1)), ((rx1, ry0), (rx1, ry1)),
+        ((rx0, ry1), (-sx, ry1)), ((sx, ry1), (rx1, ry1)),
+    ]
+    check(all(has_seg(silk_segs, a, b) for a, b in want_rx_segs),
+          f"F.SilkS composite receiver overhang is locked to {rec_union} mm (top edge breaks at header outline x +/-{sx})")
+    check(has_seg(silk_segs, (-sx, -sy), (sx, -sy))
+          and has_seg(silk_segs, (-sx, sy), (sx, sy))
+          and has_seg(silk_segs, (-sx, -sy), (-sx, sy))
+          and has_seg(silk_segs, (sx, -sy), (sx, sy)),
+          f"F.SilkS header outline is x +/-{sx}, y +/-{sy} mm")
     check("JST" not in text.upper() and "LCSC" not in text.upper(), "footprint text has no JST/LCSC connector references")
 
     # ---- 3D model entries / alignment ----
@@ -263,7 +311,12 @@ def main():
         want_z = (want_crt[1] + dock["overlay_header_row_z_mm"], want_crt[3] + dock["overlay_header_row_z_mm"])
         ok = (abs(cmn[0] - want_crt[0]) <= 0.2 and abs(cmx[0] - want_crt[2]) <= 0.2
               and abs(cmn[2] - want_z[0]) <= 0.2 and abs(cmx[2] - want_z[1]) <= 0.2)
-        check(ok, f"reference-board courtyard matches footprint: X {want_crt[0]}..{want_crt[2]}, Z {want_z[0]:.2f}..{want_z[1]:.2f} mm")
+        check(ok, f"reference-board hard courtyard matches footprint: X {want_crt[0]}..{want_crt[2]}, Z {want_z[0]:.2f}..{want_z[1]:.2f} mm")
+        smn, smx = node_bounds_mm("reference_footprint_silkscreen", "reference_footprint_silkscreen")
+        want_sz = (rec_union[1] + dock["overlay_header_row_z_mm"], 1.65 + dock["overlay_header_row_z_mm"])
+        ok = (abs(smn[0] - rec_union[0]) <= 0.2 and abs(smx[0] - rec_union[2]) <= 0.2
+              and abs(smn[2] - want_sz[0]) <= 0.2 and abs(smx[2] - want_sz[1]) <= 0.2)
+        check(ok, f"reference-board silkscreen carries the composite receiver overhang: X {rec_union[0]}..{rec_union[2]}, Z {want_sz[0]:.2f}..{want_sz[1]:.2f} mm")
         pmn, pmx = node_bounds_mm("reference_footprint_pads", "reference_footprint_pads")
         check(abs(pmn[0] + 4.66) <= 0.05 and abs(pmx[0] - 4.66) <= 0.05
               and abs((pmx[2] + pmn[2]) / 2 - dock["overlay_header_row_z_mm"]) <= 0.05,
@@ -277,6 +330,19 @@ def main():
         check(ok, "viewer embeds the reference-board toggle; docs/index.html (GitHub Pages) is identical")
 
     # ---- demo board ----
+    def rect_gap(a, b):
+        dx = max(a[0] - b[2], b[0] - a[2], 0.0)
+        dy = max(a[1] - b[3], b[1] - a[3], 0.0)
+        return (dx * dx + dy * dy) ** 0.5
+
+    def edge_gap(rect):
+        return min(rect[0], DEMO_W - rect[2], rect[1], DEMO_H - rect[3], DEMO_W, DEMO_H)
+
+    def nearest_hole_gap(rect):
+        return min(rect_gap(rect, (hx - HOLE_COURTYARD_R, hy - HOLE_COURTYARD_R,
+                                   hx + HOLE_COURTYARD_R, hy + HOLE_COURTYARD_R))
+                   for hx, hy in DEMO_HOLES)
+
     demo = {}
     if os.path.exists(DEMO_PCB):
         board = pcbnew.LoadBoard(DEMO_PCB)
@@ -290,23 +356,25 @@ def main():
             ub, vb = j8.GetPosition().x / 1e6 - 127.5, j8.GetPosition().y / 1e6 - 80.0
             check(abs(ub - DEMO_J8[0]) < 0.01 and abs(vb - DEMO_J8[1]) < 0.01, "demo J8 is at board-local (21.0, 30.0) mm")
             bay = (DEMO_J8[0] + want_crt[0], DEMO_J8[1] + want_crt[1], DEMO_J8[0] + want_crt[2], DEMO_J8[1] + want_crt[3])
-            edge_gap = min(bay[0], DEMO_W - bay[2], bay[1], DEMO_H - bay[3], DEMO_W, DEMO_H)
-            check(edge_gap > 0, f"demo bay courtyard (u {bay[0]:.2f}..{bay[2]:.2f}, v {bay[1]:.2f}..{bay[3]:.2f}) clears 42 x 50 mm board edge (gap {edge_gap:.2f} mm)")
-            hole_gaps = []
-            for hx, hy in DEMO_HOLES:
-                hr = (hx - HOLE_COURTYARD_R, hy - HOLE_COURTYARD_R, hx + HOLE_COURTYARD_R, hy + HOLE_COURTYARD_R)
-                dx = max(bay[0] - hr[2], hr[0] - bay[2], 0.0)
-                dy = max(bay[1] - hr[3], hr[1] - bay[3], 0.0)
-                hole_gaps.append((dx * dx + dy * dy) ** 0.5)
-            min_hole_gap = min(hole_gaps)
-            check(min_hole_gap > 0, f"demo bay clears all four M3 mounting-hole courtyards (nearest gap {min_hole_gap:.2f} mm)")
+            edge_gap_hard = edge_gap(bay)
+            check(edge_gap_hard > 0, f"demo hard courtyard (header only; u {bay[0]:.2f}..{bay[2]:.2f}, v {bay[1]:.2f}..{bay[3]:.2f}) clears 42 x 50 mm board edge (gap {edge_gap_hard:.2f} mm)")
+            hole_gap_hard = nearest_hole_gap(bay)
+            check(hole_gap_hard > 0, f"demo hard courtyard clears all four M3 mounting-hole courtyards (nearest gap {hole_gap_hard:.2f} mm)")
+            over = (DEMO_J8[0] + rec_union[0], DEMO_J8[1] + rec_union[1], DEMO_J8[0] + rec_union[2], DEMO_J8[1] + rec_union[3])
+            edge_gap_over = edge_gap(over)
+            check(edge_gap_over > 0, f"demo composite receiver overhang (soft; u {over[0]:.2f}..{over[2]:.2f}, v {over[1]:.2f}..{over[3]:.2f}) clears 42 x 50 mm board edge (gap {edge_gap_over:.2f} mm)")
+            hole_gap_over = nearest_hole_gap(over)
+            check(hole_gap_over > 0, f"demo composite receiver overhang clears all four M3 mounting-hole courtyards (nearest gap {hole_gap_over:.2f} mm)")
             check(len(fps) == 5, f"demo board has J8 + four mounting holes (found {len(fps)} footprints)")
             demo = {
                 "footprints": sorted(fps.keys()),
                 "j8_origin_uv_mm": list(DEMO_J8),
                 "bay_courtyard_uv_mm": [round(v, 3) for v in bay],
-                "board_edge_gap_mm": round(edge_gap, 3),
-                "nearest_mounting_hole_gap_mm": round(min_hole_gap, 3),
+                "board_edge_gap_mm": round(edge_gap_hard, 3),
+                "nearest_mounting_hole_gap_mm": round(hole_gap_hard, 3),
+                "receiver_overhang_uv_mm": [round(v, 3) for v in over],
+                "receiver_overhang_board_edge_gap_mm": round(edge_gap_over, 3),
+                "receiver_overhang_nearest_mounting_hole_gap_mm": round(hole_gap_over, 3),
             }
     else:
         print("SKIP demo board not generated")
@@ -316,7 +384,11 @@ def main():
         "footprint": "CRSF-ELRS-Receiver-Bay:CRSF_ELRS_Receiver_Bay",
         "connector": "1x4 2.54 mm pitch straight male pin header, through-hole",
         "courtyard_local_mm": list(want_crt),
+        "hard_keepout_local_mm": list(want_crt),
+        "receiver_union_local_mm": list(rec_union),
         "body_union_local_mm": list(body_union),
+        "under_board_clearance_mm": dock["under_board_clearance_mm"],
+        "under_board_max_component_mm": dock["under_board_max_component_mm"],
         "signal_pads_local_mm": {k: list(v) for k, v in EXPECTED_SIGNAL.items()},
         "alignment": align_summary,
         "model_entries": len(models),

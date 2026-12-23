@@ -95,9 +95,13 @@ HEADER_PIN_TAIL = 3.0       # pin tail below the PCB
 HEADER_PIN = 0.64           # square pin cross-section
 # Gap between the header pin row (local y = 0) and the receiver CRSF pad edge (mm).
 DOCK_GAP = 2.4
-# Courtyard/handling margin on the pin-row side of the header (local +Y), mm.
-HEADER_ZONE = 4.0
+# Header silkscreen outline half-extents (around the 10.16 x 2.5 mm insulator).
+HEADER_SILK_X = 5.45
+HEADER_SILK_Y = 1.65
+# Hard F.CrtYd = header silk + margin.  It deliberately does NOT reserve the receiver overhang:
+# the receiver boards sit 1.5-1.65 mm above the carrier, so short parts fit underneath.
 COURTYARD_MARGIN = 0.25
+UNDER_BOARD_MARGIN = 0.10
 HEADER_PLASTIC = (0.014, 0.014, 0.017)
 HEADER_PIN_GOLD = (0.80, 0.58, 0.19)
 
@@ -1000,26 +1004,26 @@ def _pad_pth(num, x, y, size, drill, shape, key):
 
 
 def footprint_extents() -> dict:
-    """Union extents (footprint local mm) of the aligned dock + courtyard."""
-    xs_min, xs_max, ys_min = [], [], []
+    """Header hard keepout and composite receiver overhang extents (footprint local mm)."""
+    rxs0, rxs1, rys0, rys1 = [], [], [], []
     for slug in MODEL_ORDER:
         cat, dk = CATALOG[slug], DOCK[slug]
-        xs_min.append(dk["x_shift"] - cat["width"] / 2.0)
-        xs_max.append(dk["x_shift"] + cat["width"] / 2.0)
-        ys_min.append(-(cat["length"] - cat["pad_inset_mm"]) - DOCK[slug]["away_from_header_mm"])  # antenna end local y
-    bx0, bx1 = min(xs_min), max(xs_max)
-    by1 = max(cat["pad_inset_mm"] for cat in CATALOG.values())  # receiver pad edge (local +y)
-    by0 = min(ys_min)
-    # include the header body (y +-1.25, x +-5.08) and handling zone up to +HEADER_ZONE
+        rxs0.append(dk["x_shift"] - cat["width"] / 2.0)
+        rxs1.append(dk["x_shift"] + cat["width"] / 2.0)
+        rys0.append(-(cat["length"] - cat["pad_inset_mm"]) - dk["away_from_header_mm"])
+        rys1.append(dk["board_edge_local_y_mm"])
+    rx0, rx1, ry0, ry1 = min(rxs0), max(rxs1), min(rys0), max(rys1)
     hx, hy = HEADER_BODY_X / 2.0, HEADER_BODY_Y / 2.0
-    ux0, ux1 = min(bx0, -hx), max(bx1, hx)
-    uy0, uy1 = min(by0, -hy), max(by1, hy)
+    bx0, bx1 = min(rx0, -hx), max(rx1, hx)
+    by0, by1 = min(ry0, -hy), max(ry1, hy)
+    cx = HEADER_SILK_X + COURTYARD_MARGIN
+    cy = HEADER_SILK_Y + COURTYARD_MARGIN
     return {
-        "body_x0": ux0, "body_x1": ux1, "body_y0": uy0, "body_y1": uy1,
-        "x0": ux0 - COURTYARD_MARGIN, "x1": ux1 + COURTYARD_MARGIN,
-        "y0": uy0 - COURTYARD_MARGIN, "y1": HEADER_ZONE,
-        "height": uy1 - uy0,
-        "width": ux1 - ux0,
+        "receiver_x0": rx0, "receiver_y0": ry0, "receiver_x1": rx1, "receiver_y1": ry1,
+        "body_x0": bx0, "body_y0": by0, "body_x1": bx1, "body_y1": by1,
+        "x0": -cx, "y0": -cy, "x1": cx, "y1": cy,
+        "height": by1 - by0,
+        "width": bx1 - bx0,
     }
 
 
@@ -1027,7 +1031,9 @@ def make_footprint_text() -> str:
     ext = footprint_extents()
     x0, x1, y0, y1 = ext["x0"], ext["x1"], ext["y0"], ext["y1"]
     bx0, bx1, by0, by1 = ext["body_x0"], ext["body_x1"], ext["body_y0"], ext["body_y1"]
+    rx0, rx1, ry0, ry1 = ext["receiver_x0"], ext["receiver_x1"], ext["receiver_y0"], ext["receiver_y1"]
     hx, hy = HEADER_BODY_X / 2.0, HEADER_BODY_Y / 2.0
+    sx, sy = HEADER_SILK_X, HEADER_SILK_Y
     lines = [
         f'(footprint "{FOOTPRINT_NAME}"',
         '\t(version 20240108)',
@@ -1036,23 +1042,23 @@ def make_footprint_text() -> str:
         '\t(layer "F.Cu")',
         '\t(descr "CRSF/ELRS receiver bay: straight through-hole 1x4 2.54 mm pitch male pin header (pin1 RX, pin2 TX, pin3 5V, pin4 GND) + pad-aligned 3D overlay of TBS Crossfire Nano RX, TBS Crossfire Diversity Nano RX, RadioMaster RP1 V2, RP3 V2 and RP4TD. Every receiver PCB rests on the black header insulator. Selected CRSF pads line up with pins 1..4 in X; hole pads (TBS Nano/Diversity, RP3) take the pins; no-through-hole edge pads (RP1/RP4TD) shift away 0.97/1.045 mm so their pad front edges touch the pin faces with the pins directly in front of the pad centres; TBS Diversity body shifts left 2.54 mm so pins 1..4 meet CH2/CH1/5V/GND.")',
         '\t(tags "CRSF ELRS Crossfire receiver pin header 2.54mm 1x4 RP1 RP3 RP4TD dock pad-aligned")',
-        _prop("Reference", "REF**", 0, y1 + 1.8, "F.SilkS"),
-        _prop("Value", FOOTPRINT_NAME, 0, y1 + 3.0, "F.Fab"),
+        _prop("Reference", "REF**", 0, 5.8, "F.SilkS"),
+        _prop("Value", FOOTPRINT_NAME, 0, 7.0, "F.Fab"),
         _prop("Footprint", "", 0, 0, "F.Fab", hide=True, size=1.27),
         _prop("Datasheet", "", 0, 0, "F.Fab", hide=True, size=1.27),
         _prop("Description", "CRSF/ELRS receiver dock: 1x4 2.54 mm male header + pad-aligned receiver overlay (pins 1 RX, 2 TX, 3 5V, 4 GND)", 0, 0, "F.Fab", hide=True, size=1.27),
         '\t(attr through_hole)',
-        # ---- silkscreen: header body outline outside pad mask, pin-1 mark, pin labels ----
-        _fp_rect(-5.45, -1.65, 5.45, 1.65, "F.SilkS", 0.12, "skhdr"),
+        # ---- silkscreen: header outline + pin-1 mark + labels, and the composite receiver overhang ----
+        _fp_rect(-sx, -sy, sx, sy, "F.SilkS", 0.12, "skhdr"),
         _fl(-5.25, -1.95, -4.60, -1.95, "F.SilkS", 0.18, "sk_p1a"),
         _fl(-5.25, -1.95, -5.25, -1.55, "F.SilkS", 0.18, "sk_p1b"),
-        # receiver-zone corner brackets
-        _fl(x0 + 0.30, y0 + 0.05, x0 + 0.30, y0 + 2.2, "F.SilkS", 0.12, "sk7"),
-        _fl(x0 + 0.30, y0 + 0.05, x0 + 2.2, y0 + 0.05, "F.SilkS", 0.12, "sk8"),
-        _fl(x1 - 0.30, y0 + 0.05, x1 - 0.30, y0 + 2.2, "F.SilkS", 0.12, "sk9"),
-        _fl(x1 - 0.30, y0 + 0.05, x1 - 2.2, y0 + 0.05, "F.SilkS", 0.12, "sk10"),
-        _fl(x0 + 0.30, -1.75, x0 + 0.30, -0.25, "F.SilkS", 0.12, "sk11"),
-        _fl(x1 - 0.30, -1.75, x1 - 0.30, -0.25, "F.SilkS", 0.12, "sk12"),
+        # Receiver overhang silk: exact union of the five docked PCB outlines.  The top edge
+        # stops at the header outline so the two silhouettes meet without crossing the pads.
+        _fl(rx0, ry0, rx1, ry0, "F.SilkS", 0.12, "skrxb"),
+        _fl(rx0, ry0, rx0, ry1, "F.SilkS", 0.12, "skrxl"),
+        _fl(rx1, ry0, rx1, ry1, "F.SilkS", 0.12, "skrxr"),
+        _fl(rx0, ry1, -sx, ry1, "F.SilkS", 0.12, "skrxtl"),
+        _fl(sx, ry1, rx1, ry1, "F.SilkS", 0.12, "skrxtr"),
         _fp_text("RX", HEADER_XS[0], 2.25, "F.SilkS", 0.80, 0.12, "lbl_rx"),
         _fp_text("TX", HEADER_XS[1], 2.25, "F.SilkS", 0.80, 0.12, "lbl_tx"),
         _fp_text("5V", HEADER_XS[2], 2.25, "F.SilkS", 0.80, 0.12, "lbl_5v"),
@@ -1138,20 +1144,26 @@ def main():
             "header_pin_xs_mm": HEADER_XS,
             "header_pin_y_mm": 0.0,
             "overlay_header_row_z_mm": DOCK_GAP,
-            "header_zone_mm": HEADER_ZONE,
             "header_plastic_h_mm": HEADER_PLASTIC_H,
             "header_pin_h_mm": HEADER_PIN_H,
             "header_pin_tail_mm": HEADER_PIN_TAIL,
             "courtyard_margin_mm": COURTYARD_MARGIN,
+            "under_board_margin_mm": UNDER_BOARD_MARGIN,
+            "under_board_clearance_mm": round(min(DOCK[s]["lift"] for s in MODEL_ORDER), 3),
+            "under_board_max_component_mm": round(
+                min(DOCK[s]["lift"] for s in MODEL_ORDER) - UNDER_BOARD_MARGIN, 3),
             "receiver_union_xy_mm": [
                 max(CATALOG[s]["width"] for s in MODEL_ORDER),
                 max(CATALOG[s]["length"] for s in MODEL_ORDER),
             ],
+            "receiver_union_local_mm": [round(ext["receiver_x0"], 3), round(ext["receiver_y0"], 3),
+                                        round(ext["receiver_x1"], 3), round(ext["receiver_y1"], 3)],
             "body_union_local_mm": [round(ext["body_x0"], 3), round(ext["body_y0"], 3),
                                     round(ext["body_x1"], 3), round(ext["body_y1"], 3)],
             "courtyard_local_mm": [round(ext["x0"], 3), round(ext["y0"], 3),
                                    round(ext["x1"], 3), round(ext["y1"], 3)],
             "courtyard_xy_mm": [round(ext["x1"] - ext["x0"], 3), round(ext["y1"] - ext["y0"], 3)],
+            "keepout_rule": "F.CrtYd is a header-only hard placement keepout (header silk + 0.25 mm margin). The composite receiver overhang is drawn on F.SilkS at the exact union of the five docked receiver PCB outlines; it is a soft envelope, not a hard keepout. Receiver boards sit 1.50-1.65 mm above the carrier (lowest bottom-side receiver component), so short passives up to 1.4 mm high may be placed underneath.",
             "max_height_above_carrier_mm": round(max_height, 3),
         },
         "header": {},
