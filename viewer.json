@@ -1,0 +1,203 @@
+{
+  "schema": "fortney.hardware-viewer/v1",
+  "page": {
+    "title": "CRSF / ELRS Receiver Bay | FortneyMFG",
+    "eyebrow": [
+      "Open hardware",
+      "KiCad 8",
+      "CERN-OHL-S-2.0"
+    ],
+    "kicker": "CRSF / ELRS",
+    "heading_html": "Receiver <span>Bay</span>",
+    "lead_html": "One straight <strong>1&times;4 &middot; 2.54 mm</strong> through-hole male header with pad-aligned overlays for five CRSF/ELRS receivers. Solo a body, check the KiCad reference board, or inspect the header-only hard keepout. Receiver boards clear the carrier by 1.5&ndash;1.65 mm, so parts up to 1.4 mm high fit underneath.",
+    "specs": [
+      {
+        "label": "Header",
+        "value": "1&times;4 &middot; 2.54 mm"
+      },
+      {
+        "label": "Hard keepout",
+        "value": "11.40 &times; 3.80 mm"
+      },
+      {
+        "label": "Soft overhang",
+        "value": "19.69 &times; 24.97 mm"
+      }
+    ],
+    "hints": [
+      "Drag to orbit",
+      "Scroll to zoom"
+    ],
+    "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
+    "note_html": "The cyan F.CrtYd is the header-only hard keepout. The white receiver overhang is the exact union of the five docked PCB outlines (soft): passives up to 1.4 mm high may sit under a receiver. Header, reference board and receiver bodies are separate named nodes in the GLBs. Dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).",
+    "count_noun": "nodes visible"
+  },
+  "groups": [
+    {
+      "id": "reference",
+      "title": "Reference board",
+      "badge": "optional",
+      "kind": "reference",
+      "items": [
+        {
+          "id": "reference_board",
+          "label": "KiCad reference board",
+          "tag": "footprint",
+          "tag_style": "silver",
+          "meta": [
+            "42 &times; 50 mm demo PCB &middot; 4 M3 holes &middot; J8 PTH lands &middot; white composite overhang + header silk &middot; cyan header-only hard courtyard",
+            "Switch on to check the dock against the reference placement."
+          ],
+          "glb": "models/reference-board.glb",
+          "default": false,
+          "frame": "board",
+          "show_id": false,
+          "solo": false
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "title": "Dock models",
+      "kind": "dock",
+      "items": [
+        {
+          "id": "pin_header_1x04_2.54mm_male_vertical",
+          "label": "1x4 2.54 mm male pin header",
+          "tag": "header",
+          "tag_style": "navy",
+          "meta": [
+            "4 pins &middot; 2.54 mm pitch &middot; 10.16 &times; 2.5 mm insulator &middot; 8.5 mm above PCB",
+            "1 RX, 2 TX, 3 5V, 4 GND (pin 1 at -X; receiver-side names)"
+          ],
+          "dockline": "pin row y = 0 &middot; pin 1 at &minus;X &middot; 0.64 mm square posts",
+          "glb": "models/receiver-bodies.glb",
+          "node": "pin_header_1x04_2.54mm_male_vertical",
+          "default": true,
+          "solo": true,
+          "solo_anchor": true
+        },
+        {
+          "id": "tbs_crossfire_nano_rx",
+          "label": "TBS Crossfire Nano RX",
+          "tag": "through-hole",
+          "tag_style": "navy",
+          "meta": [
+            "Team BlackSheep &middot; 11.0 &times; 18.0 &times; 3.6 mm &middot; 1 antenna",
+            "front row holes (2.54 mm): CH2=RX, CH1=TX, 5V IN, GND (pins 1..4); side row: CH3, CH4, SCL, SDA"
+          ],
+          "dockline": "lift 1.60 mm on black spacer &middot; pad centres aligned to pins 1&ndash;4 &middot; 1.0 mm holes",
+          "glb": "models/receiver-bodies.glb",
+          "node": "tbs_crossfire_nano_rx",
+          "default": true,
+          "slug": "tbs_crossfire_nano_rx"
+        },
+        {
+          "id": "tbs_crossfire_diversity_nano_rx",
+          "label": "TBS Crossfire Diversity Nano RX",
+          "tag": "through-hole",
+          "tag_style": "navy",
+          "meta": [
+            "Team BlackSheep &middot; 18.0 &times; 24.0 &times; 5.0 mm &middot; 2 antennas",
+            "front row holes (2.54 mm): CH4, CH3, CH2=RX, CH1=TX, 5V IN, GND (pins 1..4 use the CH2..GND end); side row: BAT, GND, SDA, SCL, CH8..CH5"
+          ],
+          "dockline": "lift 1.50 mm on black spacer &middot; pad centres aligned to pins 1&ndash;4 &middot; 1.0 mm holes",
+          "glb": "models/receiver-bodies.glb",
+          "node": "tbs_crossfire_diversity_nano_rx",
+          "default": true,
+          "slug": "tbs_crossfire_diversity_nano_rx"
+        },
+        {
+          "id": "radiomaster_rp1_v2",
+          "label": "RadioMaster RP1 V2",
+          "tag": "edge pads",
+          "tag_style": "silver",
+          "meta": [
+            "RadioMaster &middot; 11.0 &times; 13.0 &times; 3.0 mm &middot; 1 antenna",
+            "solid edge pads RX, TX, 5V, GND at 2.54 mm pitch (no through-holes); body shifted 0.97 mm away from the header so each pad front edge touches its pin face and pins 1..4 sit directly in front of the pad centres"
+          ],
+          "dockline": "pads in front of pins &middot; away 0.970 mm &middot; lift 1.65 mm on black spacer",
+          "glb": "models/receiver-bodies.glb",
+          "node": "radiomaster_rp1_v2",
+          "default": true,
+          "slug": "radiomaster_rp1_v2"
+        },
+        {
+          "id": "radiomaster_rp3_v2",
+          "label": "RadioMaster RP3 V2",
+          "tag": "through-hole",
+          "tag_style": "navy",
+          "meta": [
+            "RadioMaster &middot; 13.0 &times; 22.0 &times; 4.0 mm &middot; 2 antennas",
+            "holes RX, TX, 5V, GND at 2.54 mm pitch (pins 1..4 pass through the holes)"
+          ],
+          "dockline": "lift 1.50 mm on black spacer &middot; pad centres aligned to pins 1&ndash;4 &middot; 1.0 mm holes",
+          "glb": "models/receiver-bodies.glb",
+          "node": "radiomaster_rp3_v2",
+          "default": true,
+          "slug": "radiomaster_rp3_v2"
+        },
+        {
+          "id": "radiomaster_rp4td",
+          "label": "RadioMaster RP4TD",
+          "tag": "edge pads",
+          "tag_style": "silver",
+          "meta": [
+            "RadioMaster &middot; 16.3 &times; 23.7 &times; 4.0 mm &middot; 2 antennas",
+            "solid edge pads RX, TX, 5V, GND at 2.54 mm pitch (no through-holes); body shifted 1.045 mm away from the header so each pad front edge touches its pin face and pins 1..4 sit directly in front of the pad centres"
+          ],
+          "dockline": "pads in front of pins &middot; away 1.045 mm &middot; lift 1.50 mm on black spacer",
+          "glb": "models/receiver-bodies.glb",
+          "node": "radiomaster_rp4td",
+          "default": true,
+          "slug": "radiomaster_rp4td"
+        }
+      ]
+    }
+  ],
+  "camera": {
+    "fov": 32,
+    "default_view": "iso",
+    "view_order": [
+      "iso",
+      "top",
+      "pin",
+      "side"
+    ],
+    "views": {
+      "pin": {
+        "label": "Pin edge",
+        "theta": 0.0,
+        "phi": 0.15,
+        "zoom": 1.0
+      }
+    },
+    "frames": {
+      "dock": {
+        "target": [
+          0,
+          0.0014,
+          -0.0125
+        ],
+        "distance": 0.078
+      },
+      "board": {
+        "target": [
+          0,
+          0.0008,
+          -0.0026
+        ],
+        "distance": 0.118
+      }
+    },
+    "default_frame": "dock",
+    "zoom_min_m": 0.032,
+    "zoom_max_m": 0.24
+  },
+  "build": {
+    "outputs": [
+      "docs/index.html",
+      "exports/receiver-bay-viewer.html"
+    ]
+  }
+}

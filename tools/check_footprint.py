@@ -323,11 +323,15 @@ def main():
               f"reference-board J8 lands span X {pmn[0]:.2f}..{pmx[0]:.2f}, centred on header row Z = +{dock['overlay_header_row_z_mm']} mm")
     viewer = os.path.join(ROOT, "exports", "receiver-bay-viewer.html")
     pages = os.path.join(ROOT, "docs", "index.html")
-    if os.path.exists(viewer):
+    manifest = os.path.join(ROOT, "viewer.json")
+    if os.path.exists(viewer) and os.path.exists(manifest):
         vtxt = open(viewer, encoding="utf-8").read()
-        ok = ("cb_reference_board" in vtxt and "REFERENCE_BOARD_B64" in vtxt
+        mtxt = open(manifest, encoding="utf-8").read()
+        ok = ("FORTNEY_VIEWER_DATA" in vtxt and '"id":"reference_board"' in vtxt
+              and "models/reference-board.glb" in vtxt
+              and '"id": "reference_board"' in mtxt and '"glb": "models/reference-board.glb"' in mtxt
               and os.path.exists(pages) and open(pages, encoding="utf-8").read() == vtxt)
-        check(ok, "viewer embeds the reference-board toggle; docs/index.html (GitHub Pages) is identical")
+        check(ok, "viewer manifest/generic viewer expose the reference-board item; docs/index.html is identical")
 
     # ---- demo board ----
     def rect_gap(a, b):

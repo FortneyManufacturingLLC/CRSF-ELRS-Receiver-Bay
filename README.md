@@ -53,6 +53,8 @@ One composite KiCad footprint carries a plain **1&times;4, 2.54 mm pitch, straig
 
 The viewer is a single self-contained HTML file &mdash; both GLBs are embedded, so it needs no server, network or external library. GitHub Pages serves `docs/index.html`; `exports/receiver-bay-viewer.html` is the same file for offline use.
 
+The shared viewer engine, FortneyMFG masthead, WebGL shader and builder live centrally in [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer). This repository carries only the small [`viewer.json`](viewer.json) manifest plus its GLB models; `tools/make_receiver_viewer.py` is a thin local shim, and the Pages workflow calls the central reusable workflow.
+
 - Toggle the 1&times;4 header and each receiver body independently, or use **Solo** to isolate one receiver plus the header.
 - Camera presets **3/4**, **Top**, **Pin edge** and **Side**; drag to orbit, scroll to zoom, **Reset view**.
 - **KiCad reference board** (optional) overlays `models/reference-board.glb` in the same frame: 42 &times; 50 mm demo PCB, the four M3 holes, J8's four PTH lands under the pins, the white header silk + composite receiver-overhang silk, and the cyan header-only hard **F.CrtYd** courtyard.
@@ -146,15 +148,17 @@ When all five receiver bodies are visible they are **alternatives overlaid on th
 - `models/<receiver>.glb` &mdash; per-receiver snapshot: header + that receiver.
 - `models/reference-board.glb` &mdash; optional viewer reference board: PCB, holes, J8 pads, courtyard and silkscreen.
 - `exports/demo-board.glb` &mdash; full demo-board export with `J8__`-prefixed dock/receiver nodes.
-- `exports/receiver-bay-viewer.html`, `docs/index.html` &mdash; generated self-contained viewer.
+- `exports/receiver-bay-viewer.html`, `docs/index.html` &mdash; generated self-contained viewer from the central `hardware-viewer` builder + this repo's `viewer.json`.
 
 Node names: `pin_header_1x04_2.54mm_male_vertical`, `tbs_crossfire_nano_rx`, `tbs_crossfire_diversity_nano_rx`, `radiomaster_rp1_v2`, `radiomaster_rp3_v2`, `radiomaster_rp4td`. Reference-board nodes: `reference_board_pcb`, `reference_board_holes`, `reference_footprint_pads`, `reference_footprint_courtyard`, `reference_footprint_silkscreen`.
 
 ```powershell
+# 0. Clone the central viewer as a sibling for local builds / the shim:
+#    git clone https://github.com/FortneyManufacturingLLC/hardware-viewer ../hardware-viewer
 # 1. Header + receiver models, footprint, catalog, color manifest (isolated env recommended; see docs/receiver-bay.md)
 & "$env:TEMP\b123d-venv\Scripts\python.exe" tools\generate_receivers.py
 python tools\generate_reference_board.py
-python tools\make_receiver_viewer.py
+python tools\make_receiver_viewer.py       # thin shim -> ../hardware-viewer/tools/build_viewer.py viewer.json
 python tools\render_receiver_preview.py
 # 2. Demo board + checks
 & 'C:\Program Files\KiCad\8.0\bin\python.exe' tools\generate_demo_board.py
@@ -173,7 +177,7 @@ python tools\name_rx_glb_nodes.py exports\demo-board.glb
 | `tools/generate_demo_board.py` | Build the 42 &times; 50 mm demo `.kicad_pcb` (KiCad Python `pcbnew`) |
 | `tools/recolor_glb.py`, `tools/name_rx_glb_nodes.py` | Restore generated-body colours and assign readable node names in a KiCad-exported board GLB |
 | `tools/check_footprint.py` | Validate pads, model entries/offsets, envelopes, GLB nodes, viewer/reference board and demo clearances (KiCad Python) |
-| `tools/make_receiver_viewer.py` | Rebuild the self-contained viewer from the GLBs, catalog and FortneyMFG wordmark |
+| `tools/make_receiver_viewer.py` | Thin shim that calls the central `hardware-viewer` builder with [`viewer.json`](viewer.json) |
 | `tools/render_receiver_preview.py` | Rebuild the receiver lineup figure |
 | `tools/step_builder.py`, `tools/glb_render.py` | Local coloured-XCAF STEP writer and small GLB rasterizer |
 
@@ -190,10 +194,12 @@ CRSF-ELRS-Receiver-Bay/
 ├─ CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod  composite KiCad footprint
 ├─ CRSF-ELRS-Receiver-Bay.kicad_pcb / .kicad_pro / fp-lib-table    42 x 50 mm demo project
 ├─ models/                                                         header + receiver STEP/GLB, overlay, catalog, color manifest
-├─ exports/receiver-bay-viewer.html                                self-contained WebGL viewer
+├─ viewer.json                                                     thin manifest for the shared hardware-viewer engine
+├─ exports/receiver-bay-viewer.html                                self-contained WebGL viewer (built artifact)
 ├─ exports/demo-board.glb                                          demo-board GLB with named J8__ nodes
 ├─ docs/receiver-bay.md, docs/licensing-assessment.md              integration guide + licensing assessment
 ├─ docs/assets/                                                    FortneyMFG wordmark, icon and favicon (all rights reserved)
+├─ .github/workflows/pages.yml                                     reuses FortneyManufacturingLLC/hardware-viewer Pages workflow
 ├─ docs/images/                                                    viewer screenshots and receiver lineup figure
 ├─ tools/                                                          generators, viewers, GLB post-processors, validator
 ├─ reports/                                                        demo DRC report + validation JSON

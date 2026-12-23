@@ -222,8 +222,10 @@ modern browser (no server or network required; both GLBs are embedded), or use t
 Pages entry at <https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/>.
 Checkboxes toggle the header and each body; each receiver also has a **Solo** button (shows
 only that body plus the header). "Show all", "Hide all", "Reset view" and camera presets
-(3/4, Top, Pin edge, Side) are included. The viewer uses the FortneyMFG wordmark and
-Navy/Cool Silver brand palette from `docs/assets/`.
+(3/4, Top, Pin edge, Side) are included. The viewer shell, WebGL engine and FortneyMFG
+Navy/Cool Silver masthead live centrally in
+[`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer);
+this repo supplies only `viewer.json` + its GLBs and calls the shared builder/workflow.
 
 ### Reference board option in the viewer
 
@@ -283,8 +285,10 @@ uv pip install --python "$env:TEMP\crsf-rx-b123d\Scripts\python.exe" "build123d=
 for a full rebuild. Then:
 
 ```powershell
+# central viewer checkout as a sibling (or set FORTNEY_HARDWARE_VIEWER)
+git clone https://github.com/FortneyManufacturingLLC/hardware-viewer ../hardware-viewer
 python tools\generate_reference_board.py
-python tools\make_receiver_viewer.py
+python tools\make_receiver_viewer.py       # thin shim -> ../hardware-viewer/tools/build_viewer.py viewer.json
 python tools\render_receiver_preview.py
 & 'C:\Program Files\KiCad\8.0\bin\python.exe' tools\generate_demo_board.py
 & 'C:\Program Files\KiCad\8.0\bin\kicad-cli.exe' pcb drc --output reports\demo-drc.rpt CRSF-ELRS-Receiver-Bay.kicad_pcb
