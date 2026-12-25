@@ -172,14 +172,14 @@ python tools\name_rx_glb_nodes.py exports\demo-board.glb
 
 | Tool | Purpose |
 |---|---|
-| `tools/generate_receivers.py` | Build the header + five receiver STEP/GLB bodies, overlay GLBs, catalog, colour manifest and `.kicad_mod` (`build123d`, `pygltflib`) |
+| `tools/generate_receivers.py` | Build the header + five receiver STEP/GLB bodies, overlay GLBs, catalog, colour manifest and `.kicad_mod` (`fortney-cad`, `build123d`, `pygltflib`) |
 | `tools/generate_reference_board.py` | Build `models/reference-board.glb` (`numpy`, `pygltflib`) |
 | `tools/generate_demo_board.py` | Build the 42 &times; 50 mm demo `.kicad_pcb` (KiCad Python `pcbnew`) |
 | `tools/recolor_glb.py`, `tools/name_rx_glb_nodes.py` | Restore generated-body colours and assign readable node names in a KiCad-exported board GLB |
 | `tools/check_footprint.py` | Validate pads, model entries/offsets, envelopes, GLB nodes, viewer/reference board and demo clearances (KiCad Python) |
 | `tools/make_receiver_viewer.py` | Thin shim that calls the central `hardware-viewer` builder with [`viewer.json`](viewer.json) |
 | `tools/render_receiver_preview.py` | Rebuild the receiver lineup figure |
-| `tools/step_builder.py`, `tools/glb_render.py` | Local coloured-XCAF STEP writer and small GLB rasterizer |
+| `tools/glb_render.py` | Local small GLB rasterizer; the coloured-XCAF `StepBuilder` comes from the shared [`fortney-cad`](https://github.com/FortneyManufacturingLLC/fortney-cad) toolkit |
 
 See [`docs/receiver-bay.md`](docs/receiver-bay.md) for full geometry, docking transforms, model notes and regeneration details. Model bodies are independent Fortney-authored approximations from published dimensions, pad layouts and public product photographs; they are not copper-accurate PCBAs or manufacturer-certified drawings. Physical samples should be checked before tooling.
 

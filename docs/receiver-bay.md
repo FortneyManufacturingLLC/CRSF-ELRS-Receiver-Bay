@@ -271,12 +271,13 @@ receivers) are recoloured and renamed in footprint model order.
 
 `tools/generate_receivers.py` builds the 1x4 header STEP/GLB, every receiver STEP/GLB, the
 standalone overlay GLBs, `receiver_catalog.json`, `color_manifest.json` and the `.kicad_mod`.
-It needs `build123d` (OCP), `pygltflib`, numpy and Pillow. If your main Python has
-conflicting OCP packages, use an isolated environment:
+It needs `fortney-cad` (the shared FortneyMFG toolkit, which pins `build123d` 0.13.0 / OCP
+and supplies the coloured-XCAF `StepBuilder`), plus `pygltflib` and Pillow. If your main
+Python has conflicting OCP packages, use an isolated environment:
 
 ```powershell
 uv venv "$env:TEMP\crsf-rx-b123d" --python 3.13
-uv pip install --python "$env:TEMP\crsf-rx-b123d\Scripts\python.exe" "build123d==0.13.0" pygltflib pillow
+uv pip install --python "$env:TEMP\crsf-rx-b123d\Scripts\python.exe" "fortney-cad @ git+https://github.com/FortneyManufacturingLLC/fortney-cad@v0.1.0" pygltflib pillow
 & "$env:TEMP\crsf-rx-b123d\Scripts\python.exe" tools\generate_receivers.py
 & "$env:TEMP\crsf-rx-b123d\Scripts\python.exe" tools\generate_receivers.py --footprint-only
 ```
@@ -326,7 +327,8 @@ and this documentation.
 
 ## 8. Model construction notes
 
-- Bodies are build123d solids with XCAF face colours (black solder mask/insulator, gold
+- Bodies are build123d solids written through the shared `fortney-cad` `StepBuilder` with
+  XCAF face colours (black solder mask/insulator, gold
   header pins and pads, tin QFN leadframes, silver crystals, gold/ivory U.FL connectors,
   buttons, LEDs). Each STEP has one solid per pad/passive/IC, so the per-solid colour
   manifest stays aligned with KiCad's mesh numbering (`box_<i>_0`, `poly_<i>_0`,

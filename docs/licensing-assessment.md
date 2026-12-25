@@ -55,8 +55,9 @@ first-party projects:**
    are the core reusable technology.
 2. **Tools** (`tools/`): **GPL-3.0-only**. Standalone build/viewer/validation software fits
    the policy's standalone-software default. No third-party code was copied into `tools/`;
-   the local `glb_render.py`/`step_builder.py` helpers are adapted from Fortney's own CM5
-   AIO V1 tools.
+   the local `glb_render.py` helper is adapted from Fortney's own CM5 AIO V1 tools, and the
+   coloured-XCAF STEP writer is consumed from Fortney's shared `fortney-cad` toolkit
+   (GPL-3.0-only, pinned tag) instead of a local copy.
 3. **Documentation and renders** (`docs/`, README, policy documents, images):
    **CC-BY-SA-4.0**. Underlying hardware in renders remains CERN-OHL-S-2.0.
 4. **Viewer HTML:** GPL-3.0-only for the software; the embedded receiver and reference-board

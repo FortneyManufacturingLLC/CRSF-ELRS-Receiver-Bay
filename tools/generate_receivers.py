@@ -55,6 +55,7 @@ from collections import defaultdict
 
 import numpy as np
 from build123d import Location, Polyline, extrude, make_face
+from fortney_cad import StepBuilder  # shared coloured-XCAF STEP writer (FortneyManufacturingLLC/fortney-cad)
 from pygltflib import (
     GLTF2,
     Accessor,
@@ -71,10 +72,6 @@ from pygltflib import (
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if os.path.join(ROOT, "tools") not in sys.path:
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-
-from step_builder import StepBuilder  # noqa: E402  (local coloured-XCAF writer)
 
 RX_DIR = os.path.join(ROOT, "models")
 PRETTY = os.path.join(ROOT, "CRSF-ELRS-Receiver-Bay.pretty")
