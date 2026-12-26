@@ -2,7 +2,7 @@
 
 # Licensing Assessment — CRSF/ELRS Receiver Bay (2026-12-23)
 
-Scope: standalone repository `FortneyManufacturingLLC/CRSF-ELRS-Receiver-Bay`. Assessed
+Scope: standalone repository `NexusCommons/CRSF-ELRS-Receiver-Bay`. Assessed
 against the Fortney Manufacturing LLC Open Source, Community Stewardship & Intellectual
 Property Policy (`FortneyManufacturingLLC/governance`). This is an engineering licensing
 assessment, not legal advice; items marked **owner decision** require owner/legal approval.

@@ -176,7 +176,7 @@ Demo validation: **0 DRC violations, 0 unconnected pads, 0 footprint errors**
 ## 4. Reference integration status - CM5 AIO V1
 
 The earlier revision of this dock was placed on
-[`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1)
+[`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/NexusCommons/AgOpenNexus-Universal-Field-Controller)
 as bottom-side J8 at (90.0, 48.4) mm, flipped and rotated 180 deg. This revision seats all
 bodies on the black spacer, shifts TBS Diversity -2.54 mm and shifts RP1/RP4TD 0.97/1.045 mm
 away from the header so each pad front edge touches its pin face. The hard courtyard is
@@ -219,7 +219,7 @@ section 2; every PCB underside sits on the 2.5 mm black spacer. Every per-receiv
 
 Self-contained viewer: open `exports/receiver-bay-viewer.html` or `docs/index.html` in any
 modern browser (no server or network required; both GLBs are embedded), or use the GitHub
-Pages entry at <https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/>.
+Pages entry at <https://nexuscommons.github.io/CRSF-ELRS-Receiver-Bay/>.
 Checkboxes toggle the header and each body; each receiver also has a **Solo** button (shows
 only that body plus the header). "Show all", "Hide all", "Reset view" and camera presets
 (3/4, Top, Pin edge, Side) are included. The viewer shell, WebGL engine and FortneyMFG

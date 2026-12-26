@@ -1,12 +1,6 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fortneymfg-wordmark-white.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/fortneymfg-wordmark-color.svg">
-    <img src="docs/assets/fortneymfg-wordmark-color.svg" alt="FortneyMFG" width="420">
-  </picture>
-</p>
+<h2 align="center">AgOpenNexus</h2>
 
 <h1 align="center">CRSF / ELRS Receiver Bay</h1>
 
@@ -15,20 +9,20 @@
 </p>
 
 <p align="center">
-  <a href="https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/"><img alt="Live 3D viewer" src="https://img.shields.io/badge/LIVE%203D%20VIEWER-Open%20in%20browser-19457D?style=flat-square&labelColor=BCC4CC"></a>
+  <a href="https://nexuscommons.github.io/CRSF-ELRS-Receiver-Bay/"><img alt="Live 3D viewer" src="https://img.shields.io/badge/LIVE%203D%20VIEWER-Open%20in%20browser-19457D?style=flat-square&labelColor=BCC4CC"></a>
   <a href="CRSF-ELRS-Receiver-Bay.pretty/CRSF_ELRS_Receiver_Bay.kicad_mod"><img alt="KiCad 8 footprint" src="https://img.shields.io/badge/KICAD%208-Footprint-19457D?style=flat-square&labelColor=BCC4CC"></a>
   <a href="LICENSE"><img alt="Hardware: CERN-OHL-S-2.0" src="https://img.shields.io/badge/HARDWARE-CERN--OHL--S--2.0-19457D?style=flat-square&labelColor=BCC4CC"></a>
   <a href="NOTICE"><img alt="Tools GPL-3.0-only, docs CC-BY-SA-4.0" src="https://img.shields.io/badge/TOOLS%20%2F%20DOCS-GPL--3.0--only%20%2F%20CC--BY--SA--4.0-19457D?style=flat-square&labelColor=BCC4CC"></a>
 </p>
 
 <p align="center">
-  <a href="https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/">
-    <img src="docs/images/viewer-hero.png" alt="FortneyMFG CRSF/ELRS Receiver Bay interactive 3D viewer" width="920">
+  <a href="https://nexuscommons.github.io/CRSF-ELRS-Receiver-Bay/">
+    <img src="docs/images/viewer-hero.png" alt="AgOpenNexus CRSF/ELRS Receiver Bay interactive 3D viewer" width="920">
   </a>
 </p>
 
 <p align="center">
-  <sub><strong><a href="https://fortneymanufacturingllc.github.io/CRSF-ELRS-Receiver-Bay/">Open the live viewer &rarr;</a></strong> &nbsp;&middot;&nbsp; self-contained offline copy: <code>exports/receiver-bay-viewer.html</code> &nbsp;&middot;&nbsp; 1:1 mm WebGL</sub>
+  <sub><strong><a href="https://nexuscommons.github.io/CRSF-ELRS-Receiver-Bay/">Open the live viewer &rarr;</a></strong> &nbsp;&middot;&nbsp; self-contained offline copy: <code>exports/receiver-bay-viewer.html</code> &nbsp;&middot;&nbsp; 1:1 mm WebGL</sub>
 </p>
 
 ## What this is
@@ -53,7 +47,7 @@ One composite KiCad footprint carries a plain **1&times;4, 2.54 mm pitch, straig
 
 The viewer is a single self-contained HTML file &mdash; both GLBs are embedded, so it needs no server, network or external library. GitHub Pages serves `docs/index.html`; `exports/receiver-bay-viewer.html` is the same file for offline use.
 
-The shared viewer engine, FortneyMFG masthead, WebGL shader and builder live centrally in [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer). This repository carries only the small [`viewer.json`](viewer.json) manifest plus its GLB models; `tools/make_receiver_viewer.py` is a thin local shim, and the Pages workflow calls the central reusable workflow.
+The shared viewer engine, WebGL shader and builder live centrally in [`FortneyManufacturingLLC/hardware-viewer`](https://github.com/FortneyManufacturingLLC/hardware-viewer). This repository selects its AgOpenNexus text wordmark and favicon through the small [`viewer.json`](viewer.json) manifest alongside its GLB models; `tools/make_receiver_viewer.py` is a thin local shim, and the Pages workflow calls the central reusable workflow.
 
 - Toggle the 1&times;4 header and each receiver body independently, or use **Solo** to isolate one receiver plus the header.
 - Camera presets **3/4**, **Top**, **Pin edge** and **Side**; drag to orbit, scroll to zoom, **Reset view**.
@@ -185,7 +179,7 @@ See [`docs/receiver-bay.md`](docs/receiver-bay.md) for full geometry, docking tr
 
 ## Reference integration
 
-The design was originally placed on [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/FortneyManufacturingLLC/CM5-AIO-V1) as bottom-side J8. This revision seats every receiver on the black spacer, shifts TBS Diversity &minus;2.54 mm and shifts RP1/RP4TD away from the header by 0.97/1.045 mm. The hard courtyard is now header-only (**11.40 &times; 3.80 mm**), but the soft composite receiver overhang is **19.69 &times; 24.97 mm**. At the old CM5 J8 origin (u = 90.0 mm, bottom, rotated 180&deg;) the TBS Diversity body would still reach u = 101.54 mm &mdash; 1.54 mm past the 100 mm board edge &mdash; so **the old CM5 J8 position and clearance numbers are not valid for this revision**. CM5 AIO V1 needs a new bay placement/floorplan check before syncing this footprint. The demo board is the validated placement for this revision. The optional Adafruit BNO085 breakout THT pin field in the old CM5 corner remains a bay conflict whenever the bay is populated.
+The design was originally placed on [`FortneyManufacturingLLC/CM5-AIO-V1`](https://github.com/NexusCommons/AgOpenNexus-Universal-Field-Controller) as bottom-side J8. This revision seats every receiver on the black spacer, shifts TBS Diversity &minus;2.54 mm and shifts RP1/RP4TD away from the header by 0.97/1.045 mm. The hard courtyard is now header-only (**11.40 &times; 3.80 mm**), but the soft composite receiver overhang is **19.69 &times; 24.97 mm**. At the old CM5 J8 origin (u = 90.0 mm, bottom, rotated 180&deg;) the TBS Diversity body would still reach u = 101.54 mm &mdash; 1.54 mm past the 100 mm board edge &mdash; so **the old CM5 J8 position and clearance numbers are not valid for this revision**. CM5 AIO V1 needs a new bay placement/floorplan check before syncing this footprint. The demo board is the validated placement for this revision. The optional Adafruit BNO085 breakout THT pin field in the old CM5 corner remains a bay conflict whenever the bay is populated.
 
 ## Repository layout
 
@@ -227,3 +221,5 @@ This is a mixed-license, first-party open-source project. The component map:
 - **Notices:** full attribution is in [`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 TBS, Team BlackSheep, Crossfire, RadioMaster, ExpressLRS, ELRS, KiCad and any other names are trademarks of their respective owners and are used here for identification only; no affiliation or endorsement is implied.
+
+<sub>Supported by <a href="https://fortneymfg.com">FortneyMFG</a>.</sub>
