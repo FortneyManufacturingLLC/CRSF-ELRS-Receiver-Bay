@@ -1,8 +1,9 @@
 {
   "schema": "fortney.hardware-viewer/v1",
   "page": {
-    "title": "CRSF / ELRS Receiver Bay | FortneyMFG",
+    "title": "CRSF / ELRS Receiver Bay | AgOpenNexus",
     "eyebrow": [
+      "AgOpenNexus",
       "Open hardware",
       "KiCad 8",
       "CERN-OHL-S-2.0"
@@ -28,8 +29,8 @@
       "Drag to orbit",
       "Scroll to zoom"
     ],
-    "mark_html": "FortneyMFG <span class=\"sep\">/</span> Open hardware",
-    "note_html": "The cyan F.CrtYd is the header-only hard keepout. The white receiver overhang is the exact union of the five docked PCB outlines (soft): passives up to 1.4 mm high may sit under a receiver. Header, reference board and receiver bodies are separate named nodes in the GLBs. Dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).",
+    "mark_html": "AgOpenNexus <span class=\"sep\">/</span> Open hardware",
+    "note_html": "The cyan F.CrtYd is the header-only hard keepout. The white receiver overhang is the exact union of the five docked PCB outlines (soft): passives up to 1.4 mm high may sit under a receiver. Header, reference board and receiver bodies are separate named nodes in the GLBs. Dimensions are manufacturer outlines; TBS Nano thickness is nominal (not published).<footer style=\"margin-top:1rem;font-size:.85em\">Supported by <a href=\"https://fortneymfg.com\">FortneyMFG</a></footer>",
     "count_noun": "nodes visible"
   },
   "groups": [
@@ -199,5 +200,10 @@
       "docs/index.html",
       "exports/receiver-bay-viewer.html"
     ]
+  },
+  "brand": {
+    "wordmark": "docs/assets/agopennexus-wordmark.svg",
+    "favicon": "docs/assets/agopennexus-favicon.svg",
+    "wordmark_width": 250
   }
 }
